@@ -293,7 +293,7 @@ body.ro .edonly{display:none!important}
 <div id="toast" role="status" hidden></div>
 <script>
 /* ===== הגדרות: למלא לפני העלאה ===== */
-const VERSION='1.002';
+const VERSION='1.003';
 // המנהל הראשי מוגדר רק בקבצי ה-rules ב-Firebase, כדי שהמייל לא יופיע בקובץ הציבורי.
 // מ-Firebase Console > Project settings > Your apps > Web app > SDK setup and configuration
 const FIREBASE_CONFIG={
@@ -337,7 +337,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const N=10,LOCS=['מטבח','סלון','חדר שינה','חדר רחצה','שירותים','מרפסת','ממ"ד','מסדרון','חלונות','דלת כניסה','חדר ילדים','מחסן','חניה'];
 const ROLES={owner:'מנהל',editor:'עורך',viewer:'צופה'};
-let me=null,role=null,apts={},defects=[],members=[],cur=1,filter='open',draft=null,busy=0,fixId=null,delId=null,loaded=false;
+let me=null,role=null,apts={},defects=[],members=[],cur=1,filter='open',draft=null,busy=0,fixId=null,delId=null,loaded=false,synced=false;
 let unsub=[];
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fmtDay=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return m?`${+m[3]}.${+m[2]}.${m[1]}`:''};
@@ -387,7 +387,7 @@ async function resolveRole(user){
 }
 function stopAll(){unsub.forEach(u=>{try{u()}catch(e){}});unsub=[]}
 async function onUser(user){
-  stopAll();me=user;role=null;loaded=false;
+  stopAll();me=user;role=null;loaded=false;synced=false;
   if(!user){
     if(api.isLink(location.href)){let e='';try{e=localStorage.getItem('sb_email')||''}catch(x){}
       if(e){finishLink(e);return}show('finish');return}
@@ -411,8 +411,8 @@ function startData(){
       photos:Array.isArray(v.photos)?v.photos.filter(p=>p&&p.u).map(p=>({p:String(p.p||''),u:String(p.u)})):[],
       audio:v.audio&&v.audio.u?{p:String(v.audio.p||''),u:String(v.audio.u),t:String(v.audio.t||'')}:null,
       createdAt:+v.createdAt||0,createdBy:String(v.createdBy||''),importedFrom:String(v.importedFrom||''),done:!!v.done,fixedOn:String(v.fixedOn||''),fixedBy:String(v.fixedBy||''),fixNote:String(v.fixNote||'')}));
-    loaded=true;renderAll();
-  },e=>{clearTimeout(t);loaded=true;status('הנתונים לא נטענו. '+errText(e));renderAll()}));
+    loaded=true;synced=true;renderAll();
+  },e=>{clearTimeout(t);loaded=true;synced=false;status('הנתונים לא נטענו. '+errText(e));renderAll()}));
   if(role==='owner')unsub.push(api.listen('members',docs=>{members=docs.map(d=>({email:d.id,role:String(d.data?.role||''),addedBy:String(d.data?.addedBy||'')}));renderMembers()},()=>{}));
 }
 const safeUrl=u=>/^https:\/\//.test(u)?u:'';
@@ -488,12 +488,12 @@ async function addPhotos(files){
   for(const f of files){if(!draft)return;let b;try{b=await shrink(f)}catch(e){$('#edErr').textContent='התמונה לא נשמרה. '+errText(e);continue}await uploadPhoto(b)}
 }
 async function saveAudio(b){
-  if(!draft)return;const d=draft;
+  if(!draft)return false;const d=draft;
   const t=((b.type||'audio/webm').toLowerCase().split(';')[0]).replace(/^video\//,'audio/');
   const ext=(t.split('/')[1]||'webm').replace(/^x-/,'').replace(/[^a-z0-9]/g,'').slice(0,5)||'webm';
   busyOn('שומר הקלטה…');
-  try{const p=`media/${rid()}.${ext}`;const u=await api.upload(p,b,t);d.added.push(p);d.audio={p,u,t}}
-  catch(e){$('#edErr').textContent='ההקלטה לא נשמרה. '+errText(e)}
+  try{const p=`media/${rid()}.${ext}`;const u=await api.upload(p,b,t);d.added.push(p);d.audio={p,u,t};return true}
+  catch(e){$('#edErr').textContent='ההקלטה לא נשמרה. '+errText(e);return false}
   finally{busyOff()}
 }
 
@@ -519,6 +519,7 @@ $('#cvShot').onclick=()=>{
 
 /* voice note */
 let mr=null,stream=null,recTimer=null,recStart=0,discard=false;
+let recDone=null; // resolves once the current recording is uploaded; false if the upload failed
 let micOff=!(navigator.mediaDevices?.getUserMedia&&window.MediaRecorder);
 function recLabel(){const live=mr&&mr.state==='recording';$('#rec').classList.toggle('live',!!live);
   $('#recLbl').textContent=live?`עצור (${Math.round((Date.now()-recStart)/1000)} שנ׳)`:micOff?'הקלט באפליקציה':'הקלט הודעה'}
@@ -529,11 +530,12 @@ $('#rec').onclick=async()=>{
   try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}
   catch(e){micOff=true;recLabel();$('#recMsg').textContent='אין גישה למיקרופון. אפשר לאשר מיקרופון בהגדרות הדפדפן, או ללחוץ שוב כדי להקליט באפליקציית ההקלטות של הטלפון.';return}
   const type=['audio/webm;codecs=opus','audio/webm','audio/mp4'].find(t=>MediaRecorder.isTypeSupported?.(t))||'';
-  const chunks=[];discard=false;
+  const chunks=[];discard=false;let finished;const done=recDone=new Promise(r=>finished=r);
   mr=new MediaRecorder(stream,type?{mimeType:type,audioBitsPerSecond:32000}:{audioBitsPerSecond:32000});
   mr.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
-  mr.onstop=()=>{stream?.getTracks().forEach(t=>t.stop());clearInterval(recTimer);const mt=mr.mimeType||type||'audio/webm';mr=null;recLabel();
-    if(!discard&&chunks.length)saveAudio(new Blob(chunks,{type:mt.split(';')[0]}))};
+  mr.onstop=async()=>{stream?.getTracks().forEach(t=>t.stop());clearInterval(recTimer);const mt=mr.mimeType||type||'audio/webm';mr=null;recLabel();
+    const ok=!discard&&chunks.length?await saveAudio(new Blob(chunks,{type:mt.split(';')[0]})):true;
+    if(recDone===done)recDone=null;finished(ok)};
   mr.start(1000);recStart=Date.now();recTimer=setInterval(recLabel,500);recLabel();$('#recMsg').textContent='מקליט… לחץ שוב כדי לעצור.';
 };
 $('#aufile').onchange=e=>{const f=e.target.files?.[0];e.target.value='';if(f)saveAudio(f)};
@@ -561,10 +563,15 @@ $('#edCancel').onclick=()=>closeEditor(false);
 $('#ed').addEventListener('cancel',e=>{e.preventDefault();closeEditor(false)});
 $('#save').onclick=async()=>{
   if(busy||!draft)return;
+  const d=draft;
+  if(recDone){ // a recording is still running: finish and upload it before saving
+    $('#save').disabled=true;$('#edErr').textContent='';const wait=recDone;stopRec(false);const ok=await wait;$('#save').disabled=!!busy;
+    if(!ok||busy||draft!==d)return;
+    $('#recMsg').textContent='';
+  }
   const text=$('#tx').value.trim().slice(0,4000),loc=$('#loc').value.trim().slice(0,80);
   if(!text&&!draft.photos.length&&!draft.audio){$('#edErr').textContent='כתוב מה הבעיה, צלם תמונה או הקלט הודעה.';return}
-  stopRec(false);if(busy)return;
-  const d=draft,old=d.id?defects.find(x=>x.id===d.id):null;
+  const old=d.id?defects.find(x=>x.id===d.id):null;
   const data={apt:d.apt,text,loc,photos:d.photos,audio:d.audio||null,updatedAt:Date.now(),updatedBy:me.email.toLowerCase()};
   $('#save').disabled=true;
   try{
@@ -637,6 +644,7 @@ $('#impBtn').onclick=()=>$('#impFile').click();
 $('#impFile').onchange=async e=>{
   const f=e.target.files?.[0];e.target.value='';if(!f||role!=='owner')return;
   const msg=t=>{$('#impMsg').textContent=t};
+  if(!synced){msg('רשימת התקלות עוד לא נטענה. נסה שוב בעוד רגע.');return}
   const readText=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result));r.onerror=rej;r.readAsText(b)});
   let data;try{data=JSON.parse(await readText(f))}catch(x){msg('הקובץ לא נקרא.');return}
   if(data?.format!=='shnat-bedek-export'||!Array.isArray(data.defects)){msg('זה לא קובץ ייבוא של שנת בדק.');return}

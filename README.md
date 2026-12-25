@@ -4,6 +4,7 @@
 
 ## מה יש בפנים
 - `index.html`: האפליקציה. בראש הקובץ: `FIREBASE_CONFIG` ו-`VERSION` (מתחיל ב-1.000).
+- `manifest.webmanifest`, `sw.js` וקבצי `icon-*.png`: התקנה באנדרואיד. בכל שינוי של `VERSION` לעדכן גם את `CACHE` ב-`sw.js`.
 - `firestore.rules`: חוקי הגישה לנתונים.
 - `storage.rules`: חוקי הגישה לתמונות ולהקלטות.
 
@@ -28,6 +29,6 @@
 3. **Authentication > Settings > Authorized domains**: להוסיף את `<username>.github.io`.
 4. **Firestore** ו-**Storage**: ליצור אם עוד לא קיימים, ולהדביק את קבצי ה-rules. ב-Storage המסוף יבקש אישור לקרוא מ-Firestore: לאשר.
 5. **Project settings > Your apps**: להוסיף Web app ולהעתיק את ה-config ל-`FIREBASE_CONFIG`.
-6. **GitHub**: ריפו (למשל `shnat-bedek`), להעלות רק את `index.html` (בלי קבצי ה-rules), ולהפעיל Pages מה-branch הראשי.
+6. **GitHub**: ריפו (למשל `shnat-bedek`), להעלות את כל הקבצים חוץ מקבצי ה-rules, ולהפעיל Pages מה-branch הראשי.
 
 מפתח ה-API של Firebase בקובץ ציבורי זה תקין: האבטחה היא ב-rules.
