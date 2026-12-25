@@ -1,5 +1,5 @@
 // שנת בדק service worker. Bump CACHE with every VERSION change.
-const CACHE = 'shnat-bedek-1.005';
+const CACHE = 'shnat-bedek-1.006';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png'];
 const LIBS = ['https://www.gstatic.com/firebasejs/', 'https://fonts.googleapis.com/', 'https://fonts.gstatic.com/'];
 
