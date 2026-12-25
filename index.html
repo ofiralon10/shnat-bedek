@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0f4c5c">
 <title>שנת בדק</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -264,6 +268,13 @@ body.ro .edonly{display:none!important}
         <button type="button" class="btn" id="mCopy">העתק את כתובת האפליקציה</button>
         <p class="err" id="mErr"></p>
       </div>
+    </div>
+    <div id="instBox" hidden>
+      <h4>התקנה בטלפון</h4>
+      <p class="small">אפשר להתקין את שנת בדק כאפליקציה במסך הבית.</p>
+      <button type="button" class="btn pri" id="instBtn">התקן כאפליקציה</button>
+    </div>
+    <div id="mgr2" hidden>
       <h4>ייבוא תקלות</h4>
       <p class="small">ייבוא חד-פעמי של תקלות מקובץ שהוכן מהגרסה הקודמת. ייבוא חוזר של אותו קובץ לא יוצר כפילויות.</p>
       <button type="button" class="btn" id="impBtn">בחר קובץ לייבוא</button>
@@ -282,7 +293,7 @@ body.ro .edonly{display:none!important}
 <div id="toast" role="status" hidden></div>
 <script>
 /* ===== הגדרות: למלא לפני העלאה ===== */
-const VERSION='1.001';
+const VERSION='1.002';
 // המנהל הראשי מוגדר רק בקבצי ה-rules ב-Firebase, כדי שהמייל לא יופיע בקובץ הציבורי.
 // מ-Firebase Console > Project settings > Your apps > Web app > SDK setup and configuration
 const FIREBASE_CONFIG={
@@ -602,7 +613,7 @@ $('#rnSave').onclick=async()=>{
 };
 
 /* account + members */
-$('#uBtn').onclick=()=>{$('#umWho').textContent=`${me.email} · ${ROLES[role]}`;$('#mgr').hidden=role!=='owner';$('#mErr').textContent='';renderMembers();$('#um').showModal()};
+$('#uBtn').onclick=()=>{$('#umWho').textContent=`${me.email} · ${ROLES[role]}`;$('#mgr').hidden=$('#mgr2').hidden=role!=='owner';$('#mErr').textContent='';renderMembers();$('#um').showModal()};
 $('#umClose').onclick=()=>$('#um').close();
 function renderMembers(){
   if(role!=='owner')return;
@@ -667,6 +678,13 @@ $('#copyBtn').onclick=()=>{
   const txt=`${aptName(cur)} · תקלות פתוחות (${open.length})\n${lines.join('\n')||'אין תקלות פתוחות'}`;
   navigator.clipboard?.writeText(txt).then(()=>toast('הרשימה הועתקה'),()=>toast('ההעתקה לא הצליחה'))??toast('ההעתקה לא זמינה כאן');
 };
+
+/* install as an app */
+let instEvt=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;$('#instBox').hidden=false});
+addEventListener('appinstalled',()=>{instEvt=null;$('#instBox').hidden=true;toast('האפליקציה הותקנה')});
+$('#instBtn').onclick=async()=>{if(!instEvt)return;instEvt.prompt();try{await instEvt.userChoice}catch(e){}instEvt=null;$('#instBox').hidden=true};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 api.onAuth(onUser);
 </script>
