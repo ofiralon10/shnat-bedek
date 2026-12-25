@@ -22,6 +22,8 @@
 - `apts/{1..10}`: `{name}`
 - `defects/{id}`: `{apt, text, loc, photos:[{p,u}], audio:{p,u,t}|null, createdAt, createdBy, updatedAt, updatedBy, done, fixedOn, fixedBy, fixNote}`
 - קבצים ב-Storage תחת `media/`. תמונות מוקטנות ל-1600 פיקסלים JPEG לפני העלאה.
+- סרטונים נשמרים גם הם במערך `photos`, ומזוהים לפי סיומת הקובץ (mp4, webm, mov ועוד). צילום באפליקציה: עד 2 דקות ב-720p. קובץ מהגלריה: עד 200 מגה. חוקי ה-Storage צריכים לאפשר `video/*` בגודל הזה.
+- רשימת האזורים: רשימה קבועה (`LOCS`) ועוד כל אזור שכבר מופיע בתקלה כלשהי.
 
 ## הקמה
 1. **פרויקט Firebase**: פרויקט קיים (למשל זה של Soundcheck) או חדש. ב-Storage, פרויקט חדש צריך תוכנית Blaze (תשלום לפי שימוש, עם מכסה חינמית).

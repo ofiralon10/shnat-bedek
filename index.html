@@ -20,20 +20,18 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,"Segoe U
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 button:focus-visible,input:focus-visible,textarea:focus-visible,label:focus-within{outline:3px solid var(--acc);outline-offset:2px}
-header{background:var(--band);color:#fff;padding:20px 16px 22px}
+header{background:var(--band);color:#fff;padding:10px 12px 6px}
 .wrap{max-width:900px;margin:0 auto}
-h1{margin:0;font-size:34px;line-height:1.05;font-weight:700}
-.sub{margin:6px 0 16px;color:#cfe6ec;font-size:15px}
-#apts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-.apt{background:rgba(255,255,255,.1);color:#fff;border-radius:12px;padding:8px 2px;min-height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;text-align:center;border:2px solid transparent}
-.apt i{font-style:normal;font-size:12px;line-height:1.3;color:#cfe6ec;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.apt b{font-weight:700;font-size:28px;line-height:1.1}
-.apt span{font-size:12px;line-height:1.3;color:#cfe6ec;max-width:100%}
-.apt.on i{color:#4b6872}
-.apt .o{color:#ffb489;font-weight:500}
+h1{margin:0;font-size:24px;line-height:1.1;font-weight:700}
+#aptBar{position:sticky;top:0;z-index:4;background:var(--band);padding:4px 8px 8px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+#apts{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+.apt{background:rgba(255,255,255,.1);color:#fff;border-radius:9px;padding:3px 0;height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.apt b{font-weight:700;font-size:19px;line-height:1.1}
+.apt span{font-size:12px;line-height:16px;height:16px;min-width:16px;padding:0 4px;border-radius:8px;color:#cfe6ec}
+.apt .o{background:var(--acc);color:#1c0d03;font-weight:700}
 .apt.on{background:#fff;color:#0f4c5c}
-.apt.on span{color:#4b6872}.apt.on .o{color:#d9500b}
-main{padding:18px 16px}
+.apt.on span:not(.o){color:#1b7a45}
+main{padding:14px 12px}
 .head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 h2{margin:0;font-size:28px;line-height:1.1}
 .ic{width:44px;height:44px;display:inline-grid;place-items:center;border-radius:10px;color:var(--pri)}
@@ -45,22 +43,29 @@ h2{margin:0;font-size:28px;line-height:1.1}
 .tab.on{background:var(--pri);color:var(--bg);border-color:var(--pri)}
 .copy{margin-inline-start:auto;min-height:44px;padding:0 12px;color:var(--pri);font-weight:500}
 #stat{color:var(--mut);font-size:14px;margin:0 0 10px}
-#list{display:grid;gap:12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;border-inline-start:5px solid var(--acc)}
+#list{display:grid;gap:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;border-inline-start:5px solid var(--acc);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
 .card.done{border-inline-start-color:var(--ok)}
-.top{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--mut)}
-.st{font-weight:500;color:var(--acc)}.done .st{color:var(--ok)}
-.loc{background:var(--soft);color:var(--ink);padding:2px 8px;border-radius:8px}
-.dt{margin-inline-start:auto}
-.tx{margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:17px}
+.loc{display:inline-block;background:var(--soft);color:var(--ink);padding:0 8px;border-radius:8px;font-size:13px;line-height:22px;max-width:100%;overflow-wrap:anywhere}
+.tx{margin:2px 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;line-height:1.4}
 .mut{color:var(--mut)}
-.phs{display:flex;gap:8px;overflow-x:auto;padding:4px 0}
-.ph{flex:none;width:92px;height:92px;border-radius:10px;overflow:hidden;background:var(--soft);padding:0;position:relative}
-.ph img{width:100%;height:100%;object-fit:cover;display:block}
-audio{width:100%;margin:6px 0;height:44px}
-.fx{margin:8px 0 0;color:var(--ok);font-weight:500}
-.acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-.acts button,.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
+.phs{display:flex;gap:6px;overflow-x:auto;padding:4px 0}
+.ph{flex:none;width:52px;height:52px;border-radius:8px;overflow:hidden;background:var(--soft);padding:0;position:relative}
+.ph img,.ph video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.ph.v::after{content:"";position:absolute;inset:0;margin:auto;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.6) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M9 7l8 5-8 5z'/%3E%3C/svg%3E") center/contain;pointer-events:none}
+audio{width:100%;margin:4px 0;height:38px}
+.fx{margin:2px 0;color:var(--ok);font-weight:500;font-size:14px}
+.inf,.up{margin:2px 0;font-size:14px;color:var(--mut);overflow-wrap:anywhere}
+.up.bad{color:#d33a2c}
+.acts{display:flex;gap:4px;margin-inline-start:-8px}
+.acts button{min-width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;gap:4px;border-radius:10px;color:var(--pri);font-size:14px}
+.acts button:hover{background:var(--soft)}
+.acts svg{width:22px;height:22px}
+.acts .i{margin-inline-start:auto;padding:0 8px;color:var(--mut)}.acts .i svg{width:18px;height:18px}
+.fixb{width:64px;border-radius:10px;border:1px solid var(--ok);color:var(--ok);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px;line-height:1.2;font-weight:500;padding:4px}
+.fixb svg{width:26px;height:26px}
+.done .fixb{border-color:var(--line);color:var(--mut)}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
 .pri{background:var(--pri)!important;color:var(--bg)!important;border-color:var(--pri)!important;font-weight:500}
 .empty{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:28px 16px;text-align:center;color:var(--mut)}
 #add{position:fixed;inset-inline:16px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;min-height:56px;border-radius:16px;background:var(--acc);color:#fff;font-size:19px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 6px 20px rgba(0,0,0,.25);z-index:5}
@@ -77,8 +82,8 @@ textarea{min-height:96px;resize:vertical}
 #dic{position:absolute;inset-inline-end:6px;bottom:6px;background:var(--card);border:1px solid var(--line)}
 #dic.live{background:var(--acc);color:#fff;border-color:var(--acc)}
 #dicPart{color:var(--mut);font-size:14px;min-height:0;margin:0}
-.media{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.mb{min-height:64px;border-radius:12px;background:var(--soft);color:var(--pri);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:14px;font-weight:500;text-align:center;cursor:pointer;padding:6px}
+.media{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.mb{min-height:64px;border-radius:12px;background:var(--soft);color:var(--pri);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;line-height:1.25;font-weight:500;text-align:center;cursor:pointer;padding:6px 2px}
 .mb svg{width:24px;height:24px}
 .mb input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 #rec.live{background:var(--acc);color:#fff}
@@ -92,7 +97,7 @@ textarea{min-height:96px;resize:vertical}
 .foot .pri{flex:1;min-height:52px;font-size:18px}
 .del{color:#d33a2c;margin-inline-end:auto}
 #vw{background:#000;width:100%;height:100%;max-height:100dvh;border-radius:0}
-#vw img{width:100%;height:100%;object-fit:contain;display:block}
+#vw img,#vw video{width:100%;height:100%;object-fit:contain;display:block}
 #vw button{position:fixed;top:12px;inset-inline-end:12px;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;font-size:24px}
 #cv{background:#000;width:100%;height:100%;max-width:100%;max-height:100dvh;border-radius:0;overflow:hidden}
 #cvVid{width:100%;height:100%;object-fit:contain;display:block}
@@ -100,11 +105,12 @@ textarea{min-height:96px;resize:vertical}
 #cvDone{justify-self:start;min-height:48px;padding:0 18px;border-radius:24px;background:rgba(255,255,255,.2);color:#fff;font-weight:500}
 #cvShot{width:76px;height:76px;border-radius:50%;background:#fff;border:6px solid rgba(255,255,255,.45);background-clip:padding-box}
 #cvShot:active{transform:scale(.92)}
+#cv.vid #cvShot{background-color:#e5342a}
+#cv.live #cvShot{border-radius:20px}
 #cvCount{justify-self:end;color:#fff;font-size:15px}
 #cv.flash #cvVid{opacity:.4}
 #toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;z-index:20;max-width:90vw}
 .err{color:#d33a2c;font-size:14px;margin:0}
-@media(min-width:700px){h1{font-size:44px}#apts{gap:10px}.apt i,.apt span{font-size:14px}.apt b{font-size:32px}}
 select{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .center{min-height:100dvh;display:grid;place-items:center;padding:24px 16px}
 .box{width:min(420px,100%);display:grid;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px 18px}
@@ -168,9 +174,8 @@ body.ro .edonly{display:none!important}
     <h1>שנת בדק</h1>
     <button class="ubtn" id="uBtn" aria-haspopup="dialog"><span id="uName"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button>
   </div>
-  <p class="sub">בחר דירה כדי לראות ולהוסיף תקלות</p>
-  <div id="apts" role="group" aria-label="דירות"></div>
 </div></header>
+<div id="aptBar"><div class="wrap" id="apts" role="group" aria-label="דירות"></div></div>
 
 <main class="wrap">
   <div class="head">
@@ -200,16 +205,16 @@ body.ro .edonly{display:none!important}
       <button type="button" class="ic" id="dic" hidden aria-label="הכתבה בקול" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></span>
     </label>
     <p id="dicPart"></p>
-    <label class="f">איפה (לא חובה)
-      <input type="text" id="loc" list="locs" placeholder="מטבח, סלון, מרפסת…" autocomplete="off">
-    </label>
-    <datalist id="locs"></datalist>
+    <label class="f">אזור בדירה (לא חובה)<select id="loc"></select></label>
+    <label class="f" id="locNewBox" hidden>שם האזור החדש<input type="text" id="locNew" maxlength="80" autocomplete="off" placeholder="למשל: חדר ארונות"></label>
     <div class="media">
       <button type="button" class="mb" id="camBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>צלם תמונה</button>
-      <label class="mb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.6"/></svg>מהגלריה<input type="file" id="gal" accept="image/*" multiple></label>
+      <button type="button" class="mb" id="vidBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="M15 11l6-3.5v9L15 13z"/></svg>צלם וידאו</button>
+      <label class="mb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.6"/></svg>מהגלריה<input type="file" id="gal" accept="image/*,video/*" multiple></label>
       <button type="button" class="mb" id="rec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="recLbl">הקלט הודעה</span></button>
     </div>
     <input type="file" id="cam" accept="image/*" capture="environment" hidden>
+    <input type="file" id="camV" accept="video/*" capture="environment" hidden>
     <input type="file" id="aufile" accept="audio/*" capture hidden>
     <p class="small" id="recMsg"></p>
     <div class="dph" id="dph"></div>
@@ -248,7 +253,7 @@ body.ro .edonly{display:none!important}
 <dialog id="cf" aria-labelledby="cfTitle">
   <form class="dlg" method="dialog">
     <h3 id="cfTitle">למחוק את התקלה?</h3>
-    <p class="small">התקלה, התמונות וההקלטה שלה יימחקו לצמיתות.</p>
+    <p class="small">התקלה, התמונות, הסרטונים וההקלטה שלה יימחקו לצמיתות.</p>
     <div class="foot"><button type="button" class="btn" id="cfNo">ביטול</button><button type="button" class="btn danger" id="cfYes">מחק</button></div>
   </form>
 </dialog>
@@ -285,15 +290,26 @@ body.ro .edonly{display:none!important}
   </div>
 </dialog>
 
+<dialog id="md" class="sheet" aria-labelledby="mdTitle">
+  <div class="dlg">
+    <h3 id="mdTitle"></h3>
+    <button type="button" class="btn pri big" id="mdCam"></button>
+    <button type="button" class="btn big" id="mdGal">בחר מהגלריה</button>
+    <button type="button" class="btn big" id="mdNo">ביטול</button>
+    <input type="file" id="galP" accept="image/*" multiple hidden>
+    <input type="file" id="galV" accept="video/*" multiple hidden>
+  </div>
+</dialog>
+
 <dialog id="cv" aria-label="מצלמה"><video id="cvVid" playsinline muted autoplay></video>
   <div class="cvbar"><button type="button" id="cvDone">סיום</button><button type="button" id="cvShot" aria-label="צילום"></button><span id="cvCount"></span></div></dialog>
 
-<dialog id="vw" aria-label="תמונה"><img id="vwImg" alt="תמונת התקלה"><button type="button" id="vwClose" aria-label="סגירה">×</button></dialog>
+<dialog id="vw" aria-label="תמונה"><img id="vwImg" alt="תמונת התקלה"><video id="vwVid" controls playsinline hidden></video><button type="button" id="vwClose" aria-label="סגירה">×</button></dialog>
 
 <div id="toast" role="status" hidden></div>
 <script>
 /* ===== הגדרות: למלא לפני העלאה ===== */
-const VERSION='1.003';
+const VERSION='1.004';
 // המנהל הראשי מוגדר רק בקבצי ה-rules ב-Firebase, כדי שהמייל לא יופיע בקובץ הציבורי.
 // מ-Firebase Console > Project settings > Your apps > Web app > SDK setup and configuration
 const FIREBASE_CONFIG={
@@ -309,8 +325,8 @@ const FIREBASE_CONFIG={
 /*FB-START*/
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {getAuth,onAuthStateChanged,sendSignInLinkToEmail,isSignInWithEmailLink,signInWithEmailLink,GoogleAuthProvider,signInWithPopup,signOut} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-import {getFirestore,collection,doc,onSnapshot,addDoc,updateDoc,setDoc,deleteDoc,getDoc,serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
-import {getStorage,ref,uploadBytes,getDownloadURL,deleteObject} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js';
+import {getFirestore,collection,doc,onSnapshot,addDoc,updateDoc,setDoc,deleteDoc,getDoc,serverTimestamp,arrayUnion} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import {getStorage,ref,uploadBytesResumable,getDownloadURL,deleteObject} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js';
 const fbApp=initializeApp(FIREBASE_CONFIG);
 const auth=getAuth(fbApp),fs=getFirestore(fbApp),st=getStorage(fbApp);
 auth.languageCode='he';
@@ -328,7 +344,8 @@ const api={
   addDoc:(coll,data)=>addDoc(collection(fs,coll),data),
   listen:(coll,next,err)=>onSnapshot(collection(fs,coll),s=>next(s.docs.map(d=>({id:d.id,data:d.data()}))),err),
   now:()=>serverTimestamp(),
-  upload:async(path,blob,type)=>{const r=ref(st,path);await uploadBytes(r,blob,{contentType:type});return getDownloadURL(r)},
+  union:v=>arrayUnion(v),
+  upload:async(path,blob,type,prog)=>{const r=ref(st,path),t=uploadBytesResumable(r,blob,{contentType:type});if(prog)t.on('state_changed',s=>prog(Math.round(100*s.bytesTransferred/(s.totalBytes||1))),()=>{});await t;return getDownloadURL(r)},
   remove:path=>deleteObject(ref(st,path)),
 };
 /*FB-END*/
@@ -344,7 +361,7 @@ const fmtDay=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return m?`${+m[3]
 const fmtTs=t=>t?new Date(t).toLocaleDateString('he-IL'):'';
 const aptName=n=>apts[n]||('דירה '+n);
 const canEdit=()=>role==='owner'||role==='editor';
-const errText=e=>{const c=e?.code||'';if(/permission/.test(c))return'אין לך הרשאה לפעולה הזו.';if(/network|unavailable/.test(c))return'אין חיבור לאינטרנט.';return e?.message||c};
+const errText=e=>{const c=e?.code||'';if(/permission|unauthorized/.test(c))return'אין לך הרשאה לפעולה הזו.';if(/network|unavailable|retry-limit/.test(c))return'אין חיבור לאינטרנט.';return e?.message||c};
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const appUrl=()=>location.origin+location.pathname;
 try{cur=Math.min(N,Math.max(1,+localStorage.getItem('sb_apt')||1))}catch(e){}
@@ -420,18 +437,29 @@ const safeUrl=u=>/^https:\/\//.test(u)?u:'';
 /* ---------- render ---------- */
 function renderApts(){
   $('#apts').innerHTML=Array.from({length:N},(_,i)=>{const n=i+1,mine=defects.filter(d=>d.apt===n),open=mine.filter(d=>!d.done).length;
-    const s=!loaded||!mine.length?'<span>&nbsp;</span>':open?`<span class="o">${open} פתוחות</span>`:'<span>תוקן</span>';
-    return `<button class="apt${n===cur?' on':''}" data-apt="${n}" aria-pressed="${n===cur}" aria-label="${esc(aptName(n))}"><i>${esc(apts[n]||'דירה')}</i><b>${n}</b>${s}</button>`}).join('');
+    const s=!loaded||!mine.length?'<span></span>':open?`<span class="o">${open}</span>`:'<span>✓</span>';
+    const lbl=aptName(n)+(!loaded||!mine.length?'':open?`, ${open} פתוחות`:', הכל תוקן');
+    return `<button class="apt${n===cur?' on':''}" data-apt="${n}" aria-pressed="${n===cur}" aria-label="${esc(lbl)}" title="${esc(lbl)}"><b>${n}</b>${s}</button>`}).join('');
 }
+// Videos sit in the same photos array; the file extension tells them apart.
+const isVid=p=>/\.(mp4|webm|mov|3gp|mkv|m4v)$/i.test(p.p);
+const thumb=p=>isVid(p)?`<video src="${esc(safeUrl(p.u))}#t=0.1" preload="metadata" muted playsinline></video>`:`<img src="${esc(safeUrl(p.u))}" alt="" loading="lazy">`;
+const icon=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${p}</svg>`;
+const IC={cam:icon('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'),vid:icon('<rect x="3" y="6" width="12" height="12" rx="2"/><path d="M15 11l6-3.5v9L15 13z"/>'),edit:icon('<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>'),
+  info:icon('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6v.1"/>'),ok:icon('<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16 9.5"/>'),back:icon('<path d="M9 7H5V3"/><path d="M5 7a8.5 8.5 0 1 1-1.5 6"/>')};
+const infoOpen=new Set(),ups=new Map(); // ups: uploads started from a card, by defect id
 function card(d){
-  const ph=d.photos.map((p,i)=>`<button class="ph" data-view="${esc(safeUrl(p.u))}" aria-label="הגדלת תמונה ${i+1}"><img src="${esc(safeUrl(p.u))}" alt="" loading="lazy"></button>`).join('');
-  const body=d.text?`<p class="tx">${esc(d.text)}</p>`:(d.audio?'':'<p class="tx mut">ללא תיאור</p>');
-  const who=d.createdBy?' · '+esc(d.createdBy.split('@')[0]):'';
+  const ph=d.photos.map((p,i)=>`<button class="ph${isVid(p)?' v':''}" data-view="${esc(safeUrl(p.u))}"${isVid(p)?' data-v':''} aria-label="${isVid(p)?'הפעלת סרטון':'הגדלת תמונה'} ${i+1}">${thumb(p)}</button>`).join('');
+  const body=d.text?`<p class="tx">${esc(d.text)}</p>`:(d.audio||ph?'':'<p class="tx mut">ללא תיאור</p>');
+  const inf=infoOpen.has(d.id),up=ups.get(d.id);
   return `<article class="card${d.done?' done':''}" data-id="${esc(d.id)}">
-    <div class="top"><span class="st">${d.done?'תוקן':'פתוח'}</span>${d.loc?`<span class="loc">${esc(d.loc)}</span>`:''}<span class="dt">נוסף ${esc(fmtTs(d.createdAt))}${who}</span></div>
+    <div>${d.loc?`<span class="loc">${esc(d.loc)}</span>`:''}
     ${body}${ph?`<div class="phs">${ph}</div>`:''}${d.audio?`<audio controls preload="metadata" src="${esc(safeUrl(d.audio.u))}"></audio>`:''}
     ${d.done?`<p class="fx">תוקן ב-${esc(fmtDay(d.fixedOn))}${d.fixedBy?' על ידי '+esc(d.fixedBy):''}${d.fixNote?' · '+esc(d.fixNote):''}</p>`:''}
-    <div class="acts edonly">${d.done?'<button data-act="unfix">החזר לפתוחות</button>':'<button class="pri" data-act="fix">סמן כתוקן</button>'}<button data-act="edit">עריכה</button></div>
+    <p class="inf"${inf?'':' hidden'}>נוסף ב-${esc(fmtTs(d.createdAt))}${d.createdBy?' על ידי '+esc(d.createdBy.split('@')[0]):''}</p>
+    <p class="up${up?.bad?' bad':''}" role="status"${up?'':' hidden'}>${esc(up?.text)}</p>
+    <div class="acts"><button class="edonly" data-act="photo" aria-label="הוספת תמונה" title="הוספת תמונה">${IC.cam}</button><button class="edonly" data-act="video" aria-label="הוספת וידאו" title="הוספת וידאו">${IC.vid}</button><button class="edonly" data-act="edit" aria-label="עריכה" title="עריכה">${IC.edit}</button><button class="i" data-act="info" aria-expanded="${inf}">${IC.info}מידע</button></div></div>
+    ${d.done?`<button class="fixb edonly" data-act="unfix">${IC.back}החזר לפתוחות</button>`:`<button class="fixb edonly" data-act="fix">${IC.ok}סמן כתוקן</button>`}
   </article>`;
 }
 function renderList(){
@@ -447,23 +475,30 @@ function renderList(){
   el.innerHTML=list.length?list.map(card).join(''):`<p class="empty">${filter==='done'?'עוד לא סומנו תקלות כתוקנות בדירה הזו.':mine.length&&filter==='open'?'כל התקלות בדירה הזו תוקנו.':canEdit()?'אין עדיין תקלות בדירה הזו. לחץ על "הוסף תקלה" כדי להתחיל.':'אין עדיין תקלות בדירה הזו.'}</p>`;
 }
 function renderLists(){
-  $('#locs').innerHTML=[...new Set([...LOCS,...defects.map(d=>d.loc).filter(Boolean)])].map(l=>`<option value="${esc(l)}">`).join('');
   $('#fixers').innerHTML=[...new Set(defects.map(d=>d.fixedBy).filter(Boolean))].map(l=>`<option value="${esc(l)}">`).join('');
 }
+const NEW='__new__';
+function fillLocs(v){ // built when the editor opens, so a live update never resets the choice
+  const all=[...new Set([...LOCS,...defects.map(d=>d.loc).filter(Boolean),...(v?[v]:[])])];
+  $('#loc').innerHTML='<option value="">ללא אזור</option>'+all.map(l=>`<option value="${esc(l)}">${esc(l)}</option>`).join('')+`<option value="${NEW}">+ הוסף אזור חדש…</option>`;
+  $('#loc').value=v;$('#locNew').value='';$('#locNewBox').hidden=true;
+}
+$('#loc').onchange=()=>{const n=$('#loc').value===NEW;$('#locNewBox').hidden=!n;if(n)$('#locNew').focus()};
+$('#locNew').onkeydown=e=>{if(e.key==='Enter')e.preventDefault()};
 function renderAll(){renderApts();renderList();renderLists()}
 
 /* ---------- editor ---------- */
 function renderDraft(){
   if(!draft)return;
-  $('#dph').innerHTML=draft.photos.map((p,i)=>`<div class="ph"><img src="${esc(safeUrl(p.u))}" alt="תמונה ${i+1}"><button type="button" class="rm" data-rmph="${i}" aria-label="הסרת תמונה">×</button></div>`).join('');
+  $('#dph').innerHTML=draft.photos.map((p,i)=>`<div class="ph${isVid(p)?' v':''}">${thumb(p)}<button type="button" class="rm" data-rmph="${i}" aria-label="${isVid(p)?'הסרת סרטון':'הסרת תמונה'} ${i+1}">×</button></div>`).join('');
   $('#dau').innerHTML=draft.audio?`<div class="aurow"><audio controls preload="metadata" src="${esc(safeUrl(draft.audio.u))}"></audio><button type="button" class="btn" id="rmAu">הסר</button></div>`:'';
   $('#busyMsg').hidden=!busy;$('#save').disabled=!!busy;
 }
 function openEditor(d){
   if(!canEdit())return;
-  draft={id:d?.id||null,apt:d?.apt||cur,photos:(d?.photos||[]).map(p=>({...p})),audio:d?.audio?{...d.audio}:null,added:[]};
+  draft={id:d?.id||null,apt:d?.apt||cur,photos:(d?.photos||[]).map(p=>({...p})),audio:d?.audio?{...d.audio}:null,added:[],had:new Set((d?.photos||[]).map(p=>p.p))};
   $('#edTitle').textContent=draft.id?'עריכת תקלה':'תקלה חדשה · '+aptName(draft.apt);
-  $('#tx').value=d?.text||'';$('#loc').value=d?.loc||'';$('#edErr').textContent='';$('#recMsg').textContent='';$('#dicPart').textContent='';
+  $('#tx').value=d?.text||'';fillLocs(d?.loc||'');$('#edErr').textContent='';$('#recMsg').textContent='';$('#dicPart').textContent='';
   $('#delBtn').hidden=!draft.id;renderDraft();
   if(!$('#ed').open)$('#ed').showModal();
 }
@@ -478,15 +513,51 @@ function busyOff(){busy=Math.max(0,busy-1);renderDraft()}
 function shrink(f){return new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();
   im.onload=()=>{const s=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(new Error('לא ניתן לעבד את התמונה')),'image/jpeg',.82)};
   im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('לא ניתן לקרוא את התמונה'))};im.src=u})}
-async function uploadPhoto(b){
-  if(!draft)return;const d=draft;busyOn('מעלה תמונה…');
-  try{const p=`media/${rid()}.jpg`;const u=await api.upload(p,b,'image/jpeg');d.added.push(p);d.photos.push({p,u})}
-  catch(e){$('#edErr').textContent='התמונה לא נשמרה. '+errText(e)}
+const VEXT={'video/mp4':'mp4','video/webm':'webm','video/quicktime':'mov','video/3gpp':'3gp','video/x-matroska':'mkv','video/x-m4v':'m4v'},VMAX=200;
+async function putMedia(b,vid,prog){
+  if(!vid){const p=`media/${rid()}.jpg`;return{p,u:await api.upload(p,b,'image/jpeg')}}
+  if(b.size>VMAX*1048576)throw new Error(`הסרטון גדול מדי (עד ${VMAX} מגה).`);
+  const t=(b.type||'video/mp4').toLowerCase().split(';')[0],p=`media/${rid()}.${VEXT[t]||'mp4'}`;
+  try{return{p,u:await api.upload(p,b,t,prog)}}
+  catch(e){if(/unauthorized/.test(e?.code||''))throw new Error('חוקי ה-Storage ב-Firebase לא מאפשרים להעלות את הסרטון הזה.');throw e}
+}
+const mediaErr=(vid,e)=>(vid?'הסרטון לא נשמר. ':'התמונה לא נשמרה. ')+errText(e);
+async function toDraft(b,vid){
+  if(!draft)return;const d=draft;busyOn(vid?'מעלה סרטון…':'מעלה תמונה…');
+  try{const m=await putMedia(b,vid,n=>{if(draft===d)$('#busyMsg').textContent=`מעלה סרטון… ${n}%`});
+    if(draft!==d){api.remove(m.p).catch(()=>{});return} // the form was cancelled meanwhile
+    d.added.push(m.p);d.photos.push(m)}
+  catch(e){if(draft===d)$('#edErr').textContent=mediaErr(vid,e)}
   finally{busyOff()}
 }
-async function addPhotos(files){
-  for(const f of files){if(!draft)return;let b;try{b=await shrink(f)}catch(e){$('#edErr').textContent='התמונה לא נשמרה. '+errText(e);continue}await uploadPhoto(b)}
+function setUp(id,o){
+  if(o)ups.set(id,o);else ups.delete(id);
+  const el=document.querySelector(`.card[data-id="${CSS.escape(id)}"] .up`);
+  if(el){el.hidden=!o;el.textContent=o?.text||'';el.classList.toggle('bad',!!o?.bad)}
 }
+async function toCard(id,b,vid){
+  const n=(ups.get(id)?.n||0)+1,word=vid?'מעלה סרטון…':'מעלה תמונה…';let bad='';
+  setUp(id,{n,text:word});
+  try{const m=await putMedia(b,vid,x=>setUp(id,{...ups.get(id),n:ups.get(id)?.n||1,text:`${word} ${x}%`}));
+    try{await api.updateDoc('defects/'+id,{photos:api.union(m),updatedAt:Date.now(),updatedBy:me.email.toLowerCase()})}
+    catch(e){api.remove(m.p).catch(()=>{});throw e}
+    toast(vid?'הסרטון נוסף':'התמונה נוספה')}
+  catch(e){bad=mediaErr(vid,e)}
+  const s=ups.get(id)||{n:1,text:''},left=s.n-1,msg=bad||(s.bad?s.text:'');
+  setUp(id,left||msg?{n:left,text:msg||s.text,bad:!!msg}:null);
+}
+// tgt: where new photos and videos go. null = the open form, otherwise a defect id.
+let tgt=null;
+const attach=(id,b,vid)=>id?toCard(id,b,vid):toDraft(b,vid);
+async function addFiles(files){
+  const id=tgt;
+  for(const f of files){
+    const vid=/^video\//.test(f.type);let b=f;
+    if(!vid){try{b=await shrink(f)}catch(e){if(id)setUp(id,{n:ups.get(id)?.n||0,text:mediaErr(false,e),bad:true});else $('#edErr').textContent=mediaErr(false,e);continue}}
+    await attach(id,b,vid);
+  }
+}
+addEventListener('beforeunload',e=>{if(busy||[...ups.values()].some(u=>u.n))e.preventDefault()});
 async function saveAudio(b){
   if(!draft)return false;const d=draft;
   const t=((b.type||'audio/webm').toLowerCase().split(';')[0]).replace(/^video\//,'audio/');
@@ -498,24 +569,53 @@ async function saveAudio(b){
 }
 
 /* camera */
-let camOff=!navigator.mediaDevices?.getUserMedia,camStream=null,shots=0;
-$('#camBtn').onclick=async()=>{
-  if(camOff){$('#cam').click();return}
-  try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false})}
-  catch(e){camOff=true;$('#cam').click();return}
-  shots=0;$('#cvCount').textContent='';$('#cvVid').srcObject=camStream;$('#cv').showModal();$('#cvVid').play().catch(()=>{});
-};
+const VSEC=120;
+let camOff=!navigator.mediaDevices?.getUserMedia,vidOff=camOff||!window.MediaRecorder,camStream=null,shots=0,camWait=false,vr=null,vTimer=null;
+const clock=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+async function openCam(vid){
+  if(camWait||camStream)return;
+  const own=()=>$(vid?'#camV':'#cam').click(); // the phone's own camera app
+  if(vid){stopRec(false);if(listening)stopDict()}
+  if(vid?vidOff:camOff){own();return}
+  camWait=true;
+  try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:vid?1280:1920},height:{ideal:vid?720:1080}},audio:!!vid})}
+  catch(e){if(vid)vidOff=true;else camOff=true;own();return}
+  finally{camWait=false}
+  shots=0;$('#cv').classList.toggle('vid',!!vid);$('#cv').classList.remove('live');$('#cvShot').setAttribute('aria-label',vid?'התחלת הקלטה':'צילום');
+  $('#cvCount').textContent='';$('#cvVid').srcObject=camStream;$('#cv').showModal();$('#cvVid').play().catch(()=>{});
+}
+$('#camBtn').onclick=()=>{tgt=null;openCam(false)};
+$('#vidBtn').onclick=()=>{tgt=null;openCam(true)};
 function stopCam(){camStream?.getTracks().forEach(t=>t.stop());camStream=null;$('#cvVid').srcObject=null;if($('#cv').open)$('#cv').close()}
-$('#cvDone').onclick=stopCam;
-$('#cv').addEventListener('cancel',e=>{e.preventDefault();stopCam()});
+function camDone(){if(vr){if(vr.state!=='inactive')vr.stop()}else stopCam()} // a running video is kept, not lost
+$('#cvDone').onclick=camDone;
+$('#cv').addEventListener('cancel',e=>{e.preventDefault();camDone()});
+function startVid(){
+  const id=tgt,chunks=[],type=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/webm;codecs=vp8,opus','video/webm','video/mp4'].find(t=>MediaRecorder.isTypeSupported?.(t))||'';
+  try{vr=new MediaRecorder(camStream,{...(type?{mimeType:type}:{}),videoBitsPerSecond:2500000,audioBitsPerSecond:64000});
+    vr.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+    vr.onstop=()=>{clearInterval(vTimer);const mt=(vr.mimeType||type||'video/webm').split(';')[0];vr=null;$('#cv').classList.remove('live');
+      if(chunks.length)attach(id,new Blob(chunks,{type:mt}),true);else toast('הסרטון לא נשמר. נסה שוב.');stopCam()};
+    vr.start(1000)}
+  catch(e){vr=null;vidOff=true;stopCam();toast('הצילום כאן לא נתמך. נסה שוב כדי לצלם במצלמת הטלפון.');return}
+  const t0=Date.now(),tick=()=>{const s=Math.floor((Date.now()-t0)/1000);$('#cvCount').textContent=clock(s)+' / '+clock(VSEC);if(s>=VSEC)camDone()};
+  tick();vTimer=setInterval(tick,500);$('#cv').classList.add('live');$('#cvShot').setAttribute('aria-label','עצירת הקלטה');
+}
 $('#cvShot').onclick=()=>{
+  if($('#cv').classList.contains('vid')){if(vr)camDone();else startVid();return}
   const v=$('#cvVid');if(!v.videoWidth)return;
-  const s=Math.min(1,1600/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');
+  const id=tgt,s=Math.min(1,1600/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');
   c.width=Math.round(v.videoWidth*s);c.height=Math.round(v.videoHeight*s);c.getContext('2d').drawImage(v,0,0,c.width,c.height);
   $('#cv').classList.add('flash');setTimeout(()=>$('#cv').classList.remove('flash'),150);
   shots++;$('#cvCount').textContent=shots===1?'צולמה תמונה':`צולמו ${shots}`;
-  c.toBlob(b=>{if(b)uploadPhoto(b)},'image/jpeg',.82);
+  c.toBlob(b=>{if(b)attach(id,b,false)},'image/jpeg',.82);
 };
+/* add a photo or a video straight from a card */
+let mdVid=false;
+function openAdd(id,vid){tgt=id;mdVid=vid;$('#mdTitle').textContent=vid?'הוספת וידאו':'הוספת תמונה';$('#mdCam').textContent=vid?'צלם וידאו':'צלם תמונה';$('#md').showModal()}
+$('#mdNo').onclick=()=>$('#md').close();
+$('#mdCam').onclick=()=>{$('#md').close();openCam(mdVid)};
+$('#mdGal').onclick=()=>{$('#md').close();$(mdVid?'#galV':'#galP').click()};
 
 /* voice note */
 let mr=null,stream=null,recTimer=null,recStart=0,discard=false;
@@ -539,8 +639,7 @@ $('#rec').onclick=async()=>{
   mr.start(1000);recStart=Date.now();recTimer=setInterval(recLabel,500);recLabel();$('#recMsg').textContent='מקליט… לחץ שוב כדי לעצור.';
 };
 $('#aufile').onchange=e=>{const f=e.target.files?.[0];e.target.value='';if(f)saveAudio(f)};
-$('#cam').onchange=e=>{const f=[...e.target.files];e.target.value='';addPhotos(f)};
-$('#gal').onchange=e=>{const f=[...e.target.files];e.target.value='';addPhotos(f)};
+for(const s of['#cam','#camV','#gal','#galP','#galV'])$(s).onchange=e=>{const f=[...e.target.files];e.target.value='';if(s==='#gal')tgt=null;addFiles(f)};
 $('#dph').onclick=e=>{const b=e.target.closest('[data-rmph]');if(b&&draft){draft.photos.splice(+b.dataset.rmph,1);renderDraft()}};
 $('#dau').onclick=e=>{if(e.target.id==='rmAu'&&draft){draft.audio=null;renderDraft()}};
 
@@ -569,9 +668,12 @@ $('#save').onclick=async()=>{
     if(!ok||busy||draft!==d)return;
     $('#recMsg').textContent='';
   }
-  const text=$('#tx').value.trim().slice(0,4000),loc=$('#loc').value.trim().slice(0,80);
+  const text=$('#tx').value.trim().slice(0,4000),isNew=$('#loc').value===NEW,loc=(isNew?$('#locNew').value:$('#loc').value).trim().slice(0,80);
+  if(isNew&&!loc){$('#edErr').textContent='כתוב שם לאזור החדש.';$('#locNew').focus();return}
   if(!text&&!draft.photos.length&&!draft.audio){$('#edErr').textContent='כתוב מה הבעיה, צלם תמונה או הקלט הודעה.';return}
   const old=d.id?defects.find(x=>x.id===d.id):null;
+  // keep anything added from the card, or by someone else, while this form was open
+  if(old)old.photos.forEach(p=>{if(!d.had.has(p.p)&&!d.photos.some(x=>x.p===p.p))d.photos.push(p)});
   const data={apt:d.apt,text,loc,photos:d.photos,audio:d.audio||null,updatedAt:Date.now(),updatedBy:me.email.toLowerCase()};
   $('#save').disabled=true;
   try{
@@ -593,10 +695,13 @@ $('#cfYes').onclick=async()=>{
 
 /* fix / list actions */
 $('#list').onclick=async e=>{
-  const v=e.target.closest('[data-view]');if(v){if(v.dataset.view){$('#vwImg').src=v.dataset.view;$('#vw').showModal()}return}
-  const b=e.target.closest('[data-act]');if(!b||!canEdit())return;
+  const v=e.target.closest('[data-view]');if(v){if(v.dataset.view)openView(v.dataset.view,'v' in v.dataset);return}
+  const b=e.target.closest('[data-act]');if(!b)return;
+  if(b.dataset.act==='info'){const c=b.closest('.card'),id=c.dataset.id,on=!infoOpen.has(id);if(on)infoOpen.add(id);else infoOpen.delete(id);c.querySelector('.inf').hidden=!on;b.setAttribute('aria-expanded',on);return}
+  if(!canEdit())return;
   const d=defects.find(x=>x.id===b.closest('.card').dataset.id);if(!d)return;
   if(b.dataset.act==='edit')openEditor(d);
+  else if(b.dataset.act==='photo'||b.dataset.act==='video')openAdd(d.id,b.dataset.act==='video');
   else if(b.dataset.act==='fix'){fixId=d.id;$('#fxDate').value=today();$('#fxBy').value='';$('#fxNote').value='';$('#fxErr').textContent='';$('#fx').showModal()}
   else if(b.dataset.act==='unfix'){b.disabled=true;try{await api.updateDoc('defects/'+d.id,{done:false,fixedOn:'',fixedBy:'',fixNote:'',updatedAt:Date.now(),updatedBy:me.email.toLowerCase()});toast('הוחזר לרשימת הפתוחות')}catch(err){b.disabled=false;toast('לא נשמר. '+errText(err))}}
 };
@@ -608,7 +713,10 @@ $('#fxSave').onclick=async()=>{
   finally{$('#fxSave').disabled=false}
 };
 $('#vwClose').onclick=()=>$('#vw').close();
-$('#vw').onclick=e=>{if(e.target.id!=='vwClose')$('#vw').close()};
+$('#vw').onclick=e=>{if(!/^vw(Close|Vid)$/.test(e.target.id))$('#vw').close()};
+$('#vw').addEventListener('close',()=>{const v=$('#vwVid');v.pause();v.removeAttribute('src');v.load()});
+function openView(u,vid){$('#vwImg').hidden=vid;$('#vwVid').hidden=!vid;$('#vw').setAttribute('aria-label',vid?'סרטון':'תמונה');
+  if(vid){$('#vwVid').src=u;$('#vwVid').play().catch(()=>{})}else $('#vwImg').src=u;$('#vw').showModal()}
 
 /* rename */
 $('#rnBtn').onclick=()=>{$('#rnName').value=aptName(cur);$('#rnErr').textContent='';$('#rn').showModal();$('#rnName').select()};
@@ -677,12 +785,13 @@ $('#impFile').onchange=async e=>{
 $('#mCopy').onclick=()=>{navigator.clipboard?.writeText(appUrl()).then(()=>toast('הכתובת הועתקה'),()=>toast(appUrl()))};
 
 /* nav */
-$('#apts').onclick=e=>{const b=e.target.closest('[data-apt]');if(!b)return;cur=+b.dataset.apt;try{localStorage.setItem('sb_apt',cur)}catch(x){}renderAll()};
+$('#apts').onclick=e=>{const b=e.target.closest('[data-apt]');if(!b)return;cur=+b.dataset.apt;try{localStorage.setItem('sb_apt',cur)}catch(x){}renderAll();scrollTo(0,0)};
 document.querySelector('.tabs').onclick=e=>{const t=e.target.closest('[data-f]');if(!t)return;filter=t.dataset.f;renderList()};
 $('#add').onclick=()=>openEditor(null);
 $('#copyBtn').onclick=()=>{
   const open=defects.filter(d=>d.apt===cur&&!d.done).sort((a,b)=>a.createdAt-b.createdAt);
-  const lines=open.map((d,i)=>`${i+1}. ${d.loc?'['+d.loc+'] ':''}${d.text||(d.audio?'(הודעה קולית)':'(תמונה)')}${d.photos.length?` · ${d.photos.length} תמונות`:''}`);
+  const lines=open.map((d,i)=>{const v=d.photos.filter(isVid).length,p=d.photos.length-v;
+    return `${i+1}. ${d.loc?'['+d.loc+'] ':''}${d.text||(d.audio?'(הודעה קולית)':p?'(תמונה)':'(סרטון)')}${p?` · ${p} תמונות`:''}${v?` · ${v} סרטונים`:''}`});
   const txt=`${aptName(cur)} · תקלות פתוחות (${open.length})\n${lines.join('\n')||'אין תקלות פתוחות'}`;
   navigator.clipboard?.writeText(txt).then(()=>toast('הרשימה הועתקה'),()=>toast('ההעתקה לא הצליחה'))??toast('ההעתקה לא זמינה כאן');
 };
