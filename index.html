@@ -344,7 +344,7 @@ body.ro .edonly{display:none!important}
 <div id="toast" role="status" hidden></div>
 <script>
 /* ===== הגדרות: למלא לפני העלאה ===== */
-const VERSION='1.006';
+const VERSION='1.007';
 // המנהל הראשי מוגדר רק בקבצי ה-rules ב-Firebase, כדי שהמייל לא יופיע בקובץ הציבורי.
 // מ-Firebase Console > Project settings > Your apps > Web app > SDK setup and configuration
 const FIREBASE_CONFIG={
@@ -564,10 +564,36 @@ function busyOff(){busy=Math.max(0,busy-1);renderDraft()}
 function shrink(f){return new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();
   im.onload=()=>{const s=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(new Error('לא ניתן לעבד את התמונה')),'image/jpeg',.82)};
   im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('לא ניתן לקרוא את התמונה'))};im.src=u})}
-const VEXT={'video/mp4':'mp4','video/webm':'webm','video/quicktime':'mov','video/3gpp':'3gp','video/x-matroska':'mkv','video/x-m4v':'m4v'},VMAX=200;
-async function putMedia(b,vid,prog){
+const VEXT={'video/mp4':'mp4','video/webm':'webm','video/quicktime':'mov','video/3gpp':'3gp','video/x-matroska':'mkv','video/x-m4v':'m4v'},VMAX=100;
+/* Shrink gallery and phone-camera videos to 720p before upload. Runs on the phone itself, one video at a time.
+   Videos filmed inside the app are already 720p and skip this. */
+const VLIB='https://cdn.jsdelivr.net/npm/mediabunny@1.66.8/dist/bundles/mediabunny.min.mjs',VRATE=2500000;
+let vidQ=Promise.resolve();
+function shrinkVideo(f,prog,gone){const run=vidQ.then(()=>shrinkNow(f,prog,gone));vidQ=run.catch(()=>{});return run}
+async function shrinkNow(f,prog,gone){
+  if(gone())throw new Error('בוטל');
+  prog(0);
+  const M=await import(VLIB),input=new M.Input({formats:M.ALL_FORMATS,source:new M.BlobSource(f)});let lock=null;
+  try{
+    const v=await input.getPrimaryVideoTrack();if(!v)throw new Error('no video track');
+    const w=await v.getDisplayWidth(),h=await v.getDisplayHeight(),big=Math.min(w,h)>720,secs=await input.computeDuration();
+    if(!big&&f.size*8/Math.max(secs,1)<=VRATE*1.6)return f; // already small
+    try{lock=await navigator.wakeLock?.request('screen')}catch(e){}
+    const output=new M.Output({format:new M.Mp4OutputFormat(),target:new M.BufferTarget()});
+    const c=await M.Conversion.init({input,output,showWarnings:false,
+      video:{...(big?(w<h?{width:720}:{height:720}):{}),codec:'avc',quality:new M.Quality({bitrate:VRATE}),forceTranscode:true}});
+    if(!c.isValid||c.discardedTracks.some(t=>/^(video|audio)$/.test(t.track.type)))throw new Error('cannot convert');
+    c.onProgress=p=>{if(gone())c.cancel();else prog(Math.round(p*100))};
+    await c.execute();
+    const out=new Blob([output.target.buffer],{type:'video/mp4'});
+    return big||out.size<f.size?out:f;
+  }finally{input.dispose();lock?.release().catch(()=>{})}
+}
+async function putMedia(b,vid,prog,gone=()=>false){
   if(!vid){const p=`media/${rid()}.jpg`;return{p,u:await api.upload(p,b,'image/jpeg')}}
-  if(b.size>VMAX*1048576)throw new Error(`הסרטון גדול מדי (עד ${VMAX} מגה).`);
+  let raw=false; // true: could not be shrunk here, so the original goes up if it is not too big
+  if(b instanceof File)try{b=await shrinkVideo(b,n=>prog(n,'מקטין סרטון…'),gone)}catch(e){if(gone())throw e;raw=true;console.warn('video not shrunk',e)}
+  if(b.size>VMAX*1048576)throw new Error(raw?`לא ניתן להקטין אותו במכשיר הזה, והוא גדול מ-${VMAX} מגה.`:`הוא ארוך מדי: גם אחרי הקטנה הוא גדול מ-${VMAX} מגה.`);
   const t=(b.type||'video/mp4').toLowerCase().split(';')[0],p=`media/${rid()}.${VEXT[t]||'mp4'}`;
   try{return{p,u:await api.upload(p,b,t,prog)}}
   catch(e){if(/unauthorized/.test(e?.code||''))throw new Error('חוקי ה-Storage ב-Firebase לא מאפשרים להעלות את הסרטון הזה.');throw e}
@@ -575,7 +601,7 @@ async function putMedia(b,vid,prog){
 const mediaErr=(vid,e)=>(vid?'הסרטון לא נשמר. ':'התמונה לא נשמרה. ')+errText(e);
 async function toDraft(b,vid){
   if(!draft)return;const d=draft;busyOn(vid?'מעלה סרטון…':'מעלה תמונה…');
-  try{const m=await putMedia(b,vid,n=>{if(draft===d)$('#busyMsg').textContent=`מעלה סרטון… ${n}%`});
+  try{const m=await putMedia(b,vid,(n,s='מעלה סרטון…')=>{if(draft===d)$('#busyMsg').textContent=`${s} ${n}%`},()=>draft!==d);
     if(draft!==d){api.remove(m.p).catch(()=>{});return} // the form was cancelled meanwhile
     d.added.push(m.p);d.photos.push(m)}
   catch(e){if(draft===d)$('#edErr').textContent=mediaErr(vid,e)}
@@ -589,7 +615,7 @@ function setUp(id,o){
 async function toCard(id,b,vid){
   const n=(ups.get(id)?.n||0)+1,word=vid?'מעלה סרטון…':'מעלה תמונה…';let bad='';
   setUp(id,{n,text:word});
-  try{const m=await putMedia(b,vid,x=>setUp(id,{...ups.get(id),n:ups.get(id)?.n||1,text:`${word} ${x}%`}));
+  try{const m=await putMedia(b,vid,(x,s=word)=>setUp(id,{...ups.get(id),n:ups.get(id)?.n||1,text:`${s} ${x}%`}));
     try{await api.updateDoc('defects/'+id,{photos:api.union(m),updatedAt:Date.now(),updatedBy:me.email.toLowerCase()})}
     catch(e){api.remove(m.p).catch(()=>{});throw e}
     toast(vid?'הסרטון נוסף':'התמונה נוספה')}
