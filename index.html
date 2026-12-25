@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f4c5c">
+<title>שנת בדק</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f4f1,#0f1417);--card:light-dark(#fff,#192126);--ink:light-dark(#13202a,#e7ecef);--mut:light-dark(#5a6772,#9aa8b1);--line:light-dark(#dde2e4,#2a343b);--band:light-dark(#0f4c5c,#0b3540);--pri:light-dark(#0f4c5c,#6cc0d3);--acc:#ff6b1a;--ok:light-dark(#1b7a45,#5fcb8c);--soft:light-dark(#e6f0f2,#16303a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,"Segoe UI",Arial,sans-serif;overflow-x:clip;padding-bottom:96px}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,textarea:focus-visible,label:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+header{background:var(--band);color:#fff;padding:20px 16px 22px}
+.wrap{max-width:900px;margin:0 auto}
+h1{margin:0;font-size:34px;line-height:1.05;font-weight:700}
+.sub{margin:6px 0 16px;color:#cfe6ec;font-size:15px}
+#apts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.apt{background:rgba(255,255,255,.1);color:#fff;border-radius:12px;padding:8px 2px;min-height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;text-align:center;border:2px solid transparent}
+.apt i{font-style:normal;font-size:12px;line-height:1.3;color:#cfe6ec;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.apt b{font-weight:700;font-size:28px;line-height:1.1}
+.apt span{font-size:12px;line-height:1.3;color:#cfe6ec;max-width:100%}
+.apt.on i{color:#4b6872}
+.apt .o{color:#ffb489;font-weight:500}
+.apt.on{background:#fff;color:#0f4c5c}
+.apt.on span{color:#4b6872}.apt.on .o{color:#d9500b}
+main{padding:18px 16px}
+.head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+h2{margin:0;font-size:28px;line-height:1.1}
+.ic{width:44px;height:44px;display:inline-grid;place-items:center;border-radius:10px;color:var(--pri)}
+.ic svg{width:22px;height:22px}
+.ic:hover{background:var(--soft)}
+#counts{color:var(--mut);margin:2px 0 14px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.tab{min-height:44px;padding:0 16px;border-radius:22px;background:var(--card);border:1px solid var(--line)}
+.tab.on{background:var(--pri);color:var(--bg);border-color:var(--pri)}
+.copy{margin-inline-start:auto;min-height:44px;padding:0 12px;color:var(--pri);font-weight:500}
+#stat{color:var(--mut);font-size:14px;margin:0 0 10px}
+#list{display:grid;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;border-inline-start:5px solid var(--acc)}
+.card.done{border-inline-start-color:var(--ok)}
+.top{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--mut)}
+.st{font-weight:500;color:var(--acc)}.done .st{color:var(--ok)}
+.loc{background:var(--soft);color:var(--ink);padding:2px 8px;border-radius:8px}
+.dt{margin-inline-start:auto}
+.tx{margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:17px}
+.mut{color:var(--mut)}
+.phs{display:flex;gap:8px;overflow-x:auto;padding:4px 0}
+.ph{flex:none;width:92px;height:92px;border-radius:10px;overflow:hidden;background:var(--soft);padding:0;position:relative}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+audio{width:100%;margin:6px 0;height:44px}
+.fx{margin:8px 0 0;color:var(--ok);font-weight:500}
+.acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.acts button,.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
+.pri{background:var(--pri)!important;color:var(--bg)!important;border-color:var(--pri)!important;font-weight:500}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:28px 16px;text-align:center;color:var(--mut)}
+#add{position:fixed;inset-inline:16px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;min-height:56px;border-radius:16px;background:var(--acc);color:#fff;font-size:19px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 6px 20px rgba(0,0,0,.25);z-index:5}
+#add svg{width:24px;height:24px}
+dialog{border:0;padding:0;background:var(--card);color:var(--ink);width:min(640px,100%);max-width:100%;max-height:92dvh;border-radius:18px;overflow:auto}
+dialog::backdrop{background:rgba(5,15,20,.55)}
+@media(max-width:700px){dialog.sheet{margin:auto auto 0;border-radius:18px 18px 0 0}}
+.dlg{padding:18px 16px calc(16px + env(safe-area-inset-bottom));display:grid;gap:12px}
+.dlg h3{margin:0;font-size:22px}
+label.f{display:grid;gap:4px;font-weight:500;font-size:15px}
+input[type=text],input[type=date],textarea{width:100%;font-size:16px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+textarea{min-height:96px;resize:vertical}
+.txw{position:relative}
+#dic{position:absolute;inset-inline-end:6px;bottom:6px;background:var(--card);border:1px solid var(--line)}
+#dic.live{background:var(--acc);color:#fff;border-color:var(--acc)}
+#dicPart{color:var(--mut);font-size:14px;min-height:0;margin:0}
+.media{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mb{min-height:64px;border-radius:12px;background:var(--soft);color:var(--pri);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:14px;font-weight:500;text-align:center;cursor:pointer;padding:6px}
+.mb svg{width:24px;height:24px}
+.mb input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+#rec.live{background:var(--acc);color:#fff}
+.small{font-size:14px;color:var(--mut);margin:0}
+.dph{display:flex;gap:8px;flex-wrap:wrap}
+.dph .ph{width:76px;height:76px}
+.rm{position:absolute;top:2px;inset-inline-start:2px;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;font-size:18px;line-height:28px}
+.aurow{display:flex;gap:8px;align-items:center}
+.aurow audio{flex:1}
+.foot{display:flex;gap:8px;flex-wrap:wrap}
+.foot .pri{flex:1;min-height:52px;font-size:18px}
+.del{color:#d33a2c;margin-inline-end:auto}
+#vw{background:#000;width:100%;height:100%;max-height:100dvh;border-radius:0}
+#vw img{width:100%;height:100%;object-fit:contain;display:block}
+#vw button{position:fixed;top:12px;inset-inline-end:12px;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;font-size:24px}
+#cv{background:#000;width:100%;height:100%;max-width:100%;max-height:100dvh;border-radius:0;overflow:hidden}
+#cvVid{width:100%;height:100%;object-fit:contain;display:block}
+.cvbar{position:fixed;inset-inline:0;bottom:0;padding:16px 20px calc(20px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr auto 1fr;align-items:center;background:linear-gradient(transparent,rgba(0,0,0,.6))}
+#cvDone{justify-self:start;min-height:48px;padding:0 18px;border-radius:24px;background:rgba(255,255,255,.2);color:#fff;font-weight:500}
+#cvShot{width:76px;height:76px;border-radius:50%;background:#fff;border:6px solid rgba(255,255,255,.45);background-clip:padding-box}
+#cvShot:active{transform:scale(.92)}
+#cvCount{justify-self:end;color:#fff;font-size:15px}
+#cv.flash #cvVid{opacity:.4}
+#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;z-index:20;max-width:90vw}
+.err{color:#d33a2c;font-size:14px;margin:0}
+@media(min-width:700px){h1{font-size:44px}#apts{gap:10px}.apt i,.apt span{font-size:14px}.apt b{font-size:32px}}
+select{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.center{min-height:100dvh;display:grid;place-items:center;padding:24px 16px}
+.box{width:min(420px,100%);display:grid;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px 18px}
+.box h1{color:var(--pri);font-size:36px}
+.sub2{margin:0;color:var(--mut)}
+.btn.big{min-height:52px;font-size:17px;display:flex;align-items:center;justify-content:center;gap:10px}
+.btn.big svg{width:22px;height:22px}
+.btn.danger{background:#d33a2c;border-color:#d33a2c;color:#fff;font-weight:500}
+.btn.sm{min-height:40px;padding:0 12px;font-size:14px}
+.or{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:14px}.or::before,.or::after{content:"";flex:1;border-top:1px solid var(--line)}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ubtn{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:22px;background:rgba(255,255,255,.14);color:#fff;font-size:15px;max-width:50%}
+.ubtn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ubtn svg{width:20px;height:20px;flex:none}
+h4{margin:6px 0 4px;font-size:17px}
+.mlist{display:grid;gap:8px;margin-bottom:12px}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.mrow .me{overflow-wrap:anywhere;font-size:15px}.mrow select{width:auto;padding:8px;font-size:15px}
+.madd{display:grid;gap:10px}
+.ver{text-align:center;color:var(--mut);font-size:13px;margin:28px 0 0}
+body.ro .edonly{display:none!important}
+@media(prefers-reduced-motion:no-preference){.apt,.tab,.card{transition:background .15s}}
+</style>
+</head>
+<body>
+<div id="boot" class="center"><p>טוען…</p></div>
+
+<section id="login" class="center" hidden>
+  <div class="box">
+    <h1>שנת בדק</h1>
+    <p class="sub2">מעקב תקלות ל-10 דירות. כניסה לחברי הצוות בלבד.</p>
+    <button class="btn big" id="gBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.6 12.2c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2.1-1.9 3.3-4.8 3.3-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.8c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.1a6.6 6.6 0 0 1 0-4.2V7.1H2.1a11 11 0 0 0 0 9.8l3.7-2.8z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3 .6 4.2 1.6l3.1-3.1A11 11 0 0 0 2.1 7.1l3.7 2.8C6.7 7.3 9.1 5.4 12 5.4z"/></svg>כניסה עם Google</button>
+    <div class="or"><span>או</span></div>
+    <label class="f">כתובת מייל<input type="email" id="lgEmail" autocomplete="email" inputmode="email" placeholder="name@example.com"></label>
+    <button class="btn pri big" id="lgSend">שלח לי קישור כניסה</button>
+    <p class="small" id="lgMsg" role="status"></p>
+  </div>
+</section>
+
+<section id="finish" class="center" hidden>
+  <div class="box">
+    <h1>כמעט סיימנו</h1>
+    <p class="sub2">פתחת את קישור הכניסה במכשיר אחר. כדי להשלים, כתוב שוב את כתובת המייל שאליה נשלח הקישור.</p>
+    <label class="f">כתובת מייל<input type="email" id="fnEmail" autocomplete="email" inputmode="email"></label>
+    <button class="btn pri big" id="fnGo">כניסה</button>
+    <p class="err" id="fnErr"></p>
+  </div>
+</section>
+
+<section id="noaccess" class="center" hidden>
+  <div class="box">
+    <h1>אין עדיין גישה</h1>
+    <p class="sub2">נכנסת כ-<b id="naEmail"></b>, אבל המייל הזה עוד לא הוזמן לאפליקציה. אפשר לבקש ממנהל האפליקציה להוסיף אותו, ואז לרענן את הדף.</p>
+    <button class="btn big" id="naRetry">בדוק שוב</button>
+    <button class="btn big" id="naOut">יציאה</button>
+  </div>
+</section>
+
+<div id="app" hidden>
+<header><div class="wrap">
+  <div class="hrow">
+    <h1>שנת בדק</h1>
+    <button class="ubtn" id="uBtn" aria-haspopup="dialog"><span id="uName"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button>
+  </div>
+  <p class="sub">בחר דירה כדי לראות ולהוסיף תקלות</p>
+  <div id="apts" role="group" aria-label="דירות"></div>
+</div></header>
+
+<main class="wrap">
+  <div class="head">
+    <h2 id="aptTitle">דירה 1</h2>
+    <button class="ic edonly" id="rnBtn" aria-label="שינוי שם הדירה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button>
+  </div>
+  <p id="counts">טוען…</p>
+  <div class="tabs" role="tablist">
+    <button class="tab" data-f="open" role="tab">פתוחות</button>
+    <button class="tab" data-f="done" role="tab">תוקנו</button>
+    <button class="tab" data-f="all" role="tab">הכל</button>
+    <button class="copy" id="copyBtn">העתק רשימה</button>
+  </div>
+  <p id="stat" hidden></p>
+  <div id="list"></div>
+  <p class="ver" id="ver"></p>
+</main>
+
+<button id="add" class="edonly"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>הוסף תקלה</button>
+</div>
+
+<dialog id="ed" class="sheet" aria-labelledby="edTitle">
+  <form class="dlg" method="dialog">
+    <h3 id="edTitle">תקלה חדשה</h3>
+    <label class="f">מה הבעיה
+      <span class="txw"><textarea id="tx" placeholder="למשל: סדק בקיר ליד החלון"></textarea>
+      <button type="button" class="ic" id="dic" hidden aria-label="הכתבה בקול" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></span>
+    </label>
+    <p id="dicPart"></p>
+    <label class="f">איפה (לא חובה)
+      <input type="text" id="loc" list="locs" placeholder="מטבח, סלון, מרפסת…" autocomplete="off">
+    </label>
+    <datalist id="locs"></datalist>
+    <div class="media">
+      <button type="button" class="mb" id="camBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>צלם תמונה</button>
+      <label class="mb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.6"/></svg>מהגלריה<input type="file" id="gal" accept="image/*" multiple></label>
+      <button type="button" class="mb" id="rec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="recLbl">הקלט הודעה</span></button>
+    </div>
+    <input type="file" id="cam" accept="image/*" capture="environment" hidden>
+    <input type="file" id="aufile" accept="audio/*" capture hidden>
+    <p class="small" id="recMsg"></p>
+    <div class="dph" id="dph"></div>
+    <div id="dau"></div>
+    <p class="small" id="busyMsg" hidden></p>
+    <p class="err" id="edErr"></p>
+    <div class="foot">
+      <button type="button" class="btn del" id="delBtn" hidden>מחק</button>
+      <button type="button" class="btn" id="edCancel">ביטול</button>
+      <button type="button" class="btn pri" id="save">שמור תקלה</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="fx" class="sheet" aria-labelledby="fxTitle">
+  <form class="dlg" method="dialog">
+    <h3 id="fxTitle">סימון כתוקן</h3>
+    <label class="f">מתי תוקן<input type="date" id="fxDate"></label>
+    <label class="f">מי תיקן<input type="text" id="fxBy" list="fixers" placeholder="שם הקבלן או בעל המקצוע" autocomplete="off"></label>
+    <datalist id="fixers"></datalist>
+    <label class="f">הערה (לא חובה)<input type="text" id="fxNote" autocomplete="off"></label>
+    <p class="err" id="fxErr"></p>
+    <div class="foot"><button type="button" class="btn" id="fxCancel">ביטול</button><button type="button" class="btn pri" id="fxSave">סמן כתוקן</button></div>
+  </form>
+</dialog>
+
+<dialog id="rn" class="sheet" aria-labelledby="rnTitle">
+  <form class="dlg" method="dialog">
+    <h3 id="rnTitle">שם הדירה</h3>
+    <label class="f">שם חדש<input type="text" id="rnName" autocomplete="off"></label>
+    <p class="err" id="rnErr"></p>
+    <div class="foot"><button type="button" class="btn" id="rnCancel">ביטול</button><button type="button" class="btn pri" id="rnSave">שמור</button></div>
+  </form>
+</dialog>
+
+<dialog id="cf" aria-labelledby="cfTitle">
+  <form class="dlg" method="dialog">
+    <h3 id="cfTitle">למחוק את התקלה?</h3>
+    <p class="small">התקלה, התמונות וההקלטה שלה יימחקו לצמיתות.</p>
+    <div class="foot"><button type="button" class="btn" id="cfNo">ביטול</button><button type="button" class="btn danger" id="cfYes">מחק</button></div>
+  </form>
+</dialog>
+
+<dialog id="um" class="sheet" aria-labelledby="umTitle">
+  <div class="dlg">
+    <h3 id="umTitle">החשבון שלי</h3>
+    <p class="small" id="umWho"></p>
+    <div id="mgr" hidden>
+      <h4>מי נכנס לאפליקציה</h4>
+      <div id="mList" class="mlist"></div>
+      <div class="madd">
+        <label class="f">הוספת משתמש לפי מייל<input type="email" id="mEmail" inputmode="email" autocomplete="off" placeholder="name@example.com"></label>
+        <label class="f">הרשאה<select id="mRole"><option value="editor">עורך: מוסיף ומעדכן תקלות</option><option value="viewer">צופה: רואה בלבד</option><option value="owner">מנהל: גם מנהל משתמשים</option></select></label>
+        <button type="button" class="btn pri" id="mAdd">הוסף</button>
+        <p class="small">אחרי ההוספה שלח להם את כתובת האפליקציה. הם נכנסים עם Google או עם קישור למייל הזה.</p>
+        <button type="button" class="btn" id="mCopy">העתק את כתובת האפליקציה</button>
+        <p class="err" id="mErr"></p>
+      </div>
+    </div>
+    <div class="foot"><button type="button" class="btn" id="outBtn">יציאה מהחשבון</button><button type="button" class="btn pri" id="umClose">סגור</button></div>
+  </div>
+</dialog>
+
+<dialog id="cv" aria-label="מצלמה"><video id="cvVid" playsinline muted autoplay></video>
+  <div class="cvbar"><button type="button" id="cvDone">סיום</button><button type="button" id="cvShot" aria-label="צילום"></button><span id="cvCount"></span></div></dialog>
+
+<dialog id="vw" aria-label="תמונה"><img id="vwImg" alt="תמונת התקלה"><button type="button" id="vwClose" aria-label="סגירה">×</button></dialog>
+
+<div id="toast" role="status" hidden></div>
+<script>
+/* ===== הגדרות: למלא לפני העלאה ===== */
+const VERSION='1.000';
+// המנהל הראשי מוגדר רק בקבצי ה-rules ב-Firebase, כדי שהמייל לא יופיע בקובץ הציבורי.
+// מ-Firebase Console > Project settings > Your apps > Web app > SDK setup and configuration
+const FIREBASE_CONFIG={
+  apiKey:'AIzaSyCmNKhiBptZ0Vmb402b7cUv9Vzr7Yr2Dgk',
+  authDomain:'shnatbedek.firebaseapp.com',
+  projectId:'shnatbedek',
+  storageBucket:'shnatbedek.firebasestorage.app',
+  messagingSenderId:'508356339239',
+  appId:'1:508356339239:web:225f4c8db93df7db50d002'
+};
+</script>
+<script type="module">
+/*FB-START*/
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+import {getAuth,onAuthStateChanged,sendSignInLinkToEmail,isSignInWithEmailLink,signInWithEmailLink,GoogleAuthProvider,signInWithPopup,signOut} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+import {getFirestore,collection,doc,onSnapshot,addDoc,updateDoc,setDoc,deleteDoc,getDoc,serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import {getStorage,ref,uploadBytes,getDownloadURL,deleteObject} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js';
+const fbApp=initializeApp(FIREBASE_CONFIG);
+const auth=getAuth(fbApp),fs=getFirestore(fbApp),st=getStorage(fbApp);
+auth.languageCode='he';
+const api={
+  onAuth:cb=>onAuthStateChanged(auth,cb),
+  sendLink:(email,url)=>sendSignInLinkToEmail(auth,email,{url,handleCodeInApp:true}),
+  isLink:href=>isSignInWithEmailLink(auth,href),
+  finishLink:(email,href)=>signInWithEmailLink(auth,email,href),
+  google:()=>signInWithPopup(auth,new GoogleAuthProvider()),
+  signOut:()=>signOut(auth),
+  getDoc:async path=>{const s=await getDoc(doc(fs,path));return s.exists()?s.data():null},
+  setDoc:(path,data)=>setDoc(doc(fs,path),data),
+  updateDoc:(path,data)=>updateDoc(doc(fs,path),data),
+  deleteDoc:path=>deleteDoc(doc(fs,path)),
+  addDoc:(coll,data)=>addDoc(collection(fs,coll),data),
+  listen:(coll,next,err)=>onSnapshot(collection(fs,coll),s=>next(s.docs.map(d=>({id:d.id,data:d.data()}))),err),
+  now:()=>serverTimestamp(),
+  upload:async(path,blob,type)=>{const r=ref(st,path);await uploadBytes(r,blob,{contentType:type});return getDownloadURL(r)},
+  remove:path=>deleteObject(ref(st,path)),
+};
+/*FB-END*/
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const N=10,LOCS=['מטבח','סלון','חדר שינה','חדר רחצה','שירותים','מרפסת','ממ"ד','מסדרון','חלונות','דלת כניסה','חדר ילדים','מחסן','חניה'];
+const ROLES={owner:'מנהל',editor:'עורך',viewer:'צופה'};
+let me=null,role=null,apts={},defects=[],members=[],cur=1,filter='open',draft=null,busy=0,fixId=null,delId=null,loaded=false;
+let unsub=[];
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmtDay=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return m?`${+m[3]}.${+m[2]}.${m[1]}`:''};
+const fmtTs=t=>t?new Date(t).toLocaleDateString('he-IL'):'';
+const aptName=n=>apts[n]||('דירה '+n);
+const canEdit=()=>role==='owner'||role==='editor';
+const errText=e=>{const c=e?.code||'';if(/permission/.test(c))return'אין לך הרשאה לפעולה הזו.';if(/network|unavailable/.test(c))return'אין חיבור לאינטרנט.';return e?.message||c};
+const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const appUrl=()=>location.origin+location.pathname;
+try{cur=Math.min(N,Math.max(1,+localStorage.getItem('sb_apt')||1))}catch(e){}
+
+function show(id){for(const s of['boot','login','finish','noaccess','app'])$('#'+s).hidden=s!==id}
+function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,2600)}
+function status(t){$('#stat').textContent=t;$('#stat').hidden=!t}
+$('#ver').textContent='גרסה '+VERSION;
+
+/* ---------- sign in ---------- */
+$('#gBtn').onclick=async()=>{
+  $('#lgMsg').textContent='';
+  try{await api.google()}
+  catch(e){if(!/popup-closed|cancelled-popup/.test(e?.code||''))$('#lgMsg').textContent='הכניסה עם Google לא הצליחה. '+errText(e)}
+};
+$('#lgSend').onclick=async()=>{
+  const email=$('#lgEmail').value.trim().toLowerCase();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){$('#lgMsg').textContent='כתוב כתובת מייל תקינה.';return}
+  $('#lgSend').disabled=true;
+  try{await api.sendLink(email,appUrl());try{localStorage.setItem('sb_email',email)}catch(e){}
+    $('#lgMsg').textContent=`שלחתי קישור כניסה ל-${email}. פתח אותו מהטלפון הזה כדי להיכנס. אם הוא לא הגיע, כדאי לבדוק בתיקיית הספאם.`}
+  catch(e){$('#lgMsg').textContent='לא הצלחתי לשלוח את הקישור. '+errText(e)}
+  finally{$('#lgSend').disabled=false}
+};
+async function finishLink(email){
+  try{await api.finishLink(email,location.href);try{localStorage.removeItem('sb_email')}catch(e){}history.replaceState(null,'',appUrl())}
+  catch(e){show('finish');$('#fnErr').textContent='הקישור לא תקין או שפג תוקפו. אפשר לבקש קישור חדש. '+errText(e)}
+}
+$('#fnGo').onclick=()=>{const e=$('#fnEmail').value.trim().toLowerCase();if(e)finishLink(e)};
+$('#naOut').onclick=$('#outBtn').onclick=async()=>{await api.signOut().catch(()=>{});location.replace(appUrl())};
+$('#naRetry').onclick=()=>location.reload();
+
+// The main owner's email lives only in the security rules. The main owner has no
+// members/ doc, but the rules let them read; anyone else without a doc is refused.
+let mainOwner=false;
+async function resolveRole(user){
+  const email=(user.email||'').toLowerCase();mainOwner=false;
+  try{const m=await api.getDoc('members/'+email);if(m&&ROLES[m.role])return m.role}catch(e){return null}
+  try{await api.getDoc('apts/1');mainOwner=true;return'owner'}catch(e){return null}
+}
+function stopAll(){unsub.forEach(u=>{try{u()}catch(e){}});unsub=[]}
+async function onUser(user){
+  stopAll();me=user;role=null;loaded=false;
+  if(!user){
+    if(api.isLink(location.href)){let e='';try{e=localStorage.getItem('sb_email')||''}catch(x){}
+      if(e){finishLink(e);return}show('finish');return}
+    show('login');return;
+  }
+  if(!user.email){show('noaccess');$('#naEmail').textContent='(ללא מייל)';return}
+  role=await resolveRole(user);
+  if(!role){show('noaccess');$('#naEmail').textContent=user.email;return}
+  document.body.classList.toggle('ro',!canEdit());
+  $('#uName').textContent=(user.displayName||user.email).split(/[ @]/)[0];
+  show('app');renderAll();startData();
+}
+
+/* ---------- data ---------- */
+function startData(){
+  const t=setTimeout(()=>status('הנתונים עוד לא נטענו. בודק חיבור…'),10000);
+  unsub.push(api.listen('apts',docs=>{apts={};docs.forEach(d=>{if(d.data?.name)apts[d.id]=String(d.data.name)});renderAll()},()=>{}));
+  unsub.push(api.listen('defects',docs=>{
+    clearTimeout(t);status('');
+    defects=docs.map(({id,data:v})=>({id,apt:+v.apt,text:String(v.text||''),loc:String(v.loc||''),
+      photos:Array.isArray(v.photos)?v.photos.filter(p=>p&&p.u).map(p=>({p:String(p.p||''),u:String(p.u)})):[],
+      audio:v.audio&&v.audio.u?{p:String(v.audio.p||''),u:String(v.audio.u),t:String(v.audio.t||'')}:null,
+      createdAt:+v.createdAt||0,createdBy:String(v.createdBy||''),done:!!v.done,fixedOn:String(v.fixedOn||''),fixedBy:String(v.fixedBy||''),fixNote:String(v.fixNote||'')}));
+    loaded=true;renderAll();
+  },e=>{clearTimeout(t);loaded=true;status('הנתונים לא נטענו. '+errText(e));renderAll()}));
+  if(role==='owner')unsub.push(api.listen('members',docs=>{members=docs.map(d=>({email:d.id,role:String(d.data?.role||''),addedBy:String(d.data?.addedBy||'')}));renderMembers()},()=>{}));
+}
+const safeUrl=u=>/^https:\/\//.test(u)?u:'';
+
+/* ---------- render ---------- */
+function renderApts(){
+  $('#apts').innerHTML=Array.from({length:N},(_,i)=>{const n=i+1,mine=defects.filter(d=>d.apt===n),open=mine.filter(d=>!d.done).length;
+    const s=!loaded||!mine.length?'<span>&nbsp;</span>':open?`<span class="o">${open} פתוחות</span>`:'<span>תוקן</span>';
+    return `<button class="apt${n===cur?' on':''}" data-apt="${n}" aria-pressed="${n===cur}" aria-label="${esc(aptName(n))}"><i>${esc(apts[n]||'דירה')}</i><b>${n}</b>${s}</button>`}).join('');
+}
+function card(d){
+  const ph=d.photos.map((p,i)=>`<button class="ph" data-view="${esc(safeUrl(p.u))}" aria-label="הגדלת תמונה ${i+1}"><img src="${esc(safeUrl(p.u))}" alt="" loading="lazy"></button>`).join('');
+  const body=d.text?`<p class="tx">${esc(d.text)}</p>`:(d.audio?'':'<p class="tx mut">ללא תיאור</p>');
+  const who=d.createdBy?' · '+esc(d.createdBy.split('@')[0]):'';
+  return `<article class="card${d.done?' done':''}" data-id="${esc(d.id)}">
+    <div class="top"><span class="st">${d.done?'תוקן':'פתוח'}</span>${d.loc?`<span class="loc">${esc(d.loc)}</span>`:''}<span class="dt">נוסף ${esc(fmtTs(d.createdAt))}${who}</span></div>
+    ${body}${ph?`<div class="phs">${ph}</div>`:''}${d.audio?`<audio controls preload="metadata" src="${esc(safeUrl(d.audio.u))}"></audio>`:''}
+    ${d.done?`<p class="fx">תוקן ב-${esc(fmtDay(d.fixedOn))}${d.fixedBy?' על ידי '+esc(d.fixedBy):''}${d.fixNote?' · '+esc(d.fixNote):''}</p>`:''}
+    <div class="acts edonly">${d.done?'<button data-act="unfix">החזר לפתוחות</button>':'<button class="pri" data-act="fix">סמן כתוקן</button>'}<button data-act="edit">עריכה</button></div>
+  </article>`;
+}
+function renderList(){
+  const mine=defects.filter(d=>d.apt===cur),open=mine.filter(d=>!d.done),done=mine.filter(d=>d.done);
+  $('#aptTitle').textContent=aptName(cur);
+  $('#counts').textContent=loaded?`${open.length} פתוחות · ${done.length} תוקנו`:'טוען…';
+  document.querySelectorAll('.tab').forEach(t=>{const on=t.dataset.f===filter;t.classList.toggle('on',on);t.setAttribute('aria-selected',on);
+    const c=t.dataset.f==='open'?open.length:t.dataset.f==='done'?done.length:mine.length;t.textContent={open:'פתוחות',done:'תוקנו',all:'הכל'}[t.dataset.f]+(loaded?` (${c})`:'')});
+  const byNew=(a,b)=>b.createdAt-a.createdAt;
+  const list=filter==='open'?open.sort(byNew):filter==='done'?done.sort((a,b)=>b.fixedOn.localeCompare(a.fixedOn)||byNew(a,b)):[...open.sort(byNew),...done.sort(byNew)];
+  const el=$('#list');
+  if(!loaded){el.innerHTML='';return}
+  el.innerHTML=list.length?list.map(card).join(''):`<p class="empty">${filter==='done'?'עוד לא סומנו תקלות כתוקנות בדירה הזו.':mine.length&&filter==='open'?'כל התקלות בדירה הזו תוקנו.':canEdit()?'אין עדיין תקלות בדירה הזו. לחץ על "הוסף תקלה" כדי להתחיל.':'אין עדיין תקלות בדירה הזו.'}</p>`;
+}
+function renderLists(){
+  $('#locs').innerHTML=[...new Set([...LOCS,...defects.map(d=>d.loc).filter(Boolean)])].map(l=>`<option value="${esc(l)}">`).join('');
+  $('#fixers').innerHTML=[...new Set(defects.map(d=>d.fixedBy).filter(Boolean))].map(l=>`<option value="${esc(l)}">`).join('');
+}
+function renderAll(){renderApts();renderList();renderLists()}
+
+/* ---------- editor ---------- */
+function renderDraft(){
+  if(!draft)return;
+  $('#dph').innerHTML=draft.photos.map((p,i)=>`<div class="ph"><img src="${esc(safeUrl(p.u))}" alt="תמונה ${i+1}"><button type="button" class="rm" data-rmph="${i}" aria-label="הסרת תמונה">×</button></div>`).join('');
+  $('#dau').innerHTML=draft.audio?`<div class="aurow"><audio controls preload="metadata" src="${esc(safeUrl(draft.audio.u))}"></audio><button type="button" class="btn" id="rmAu">הסר</button></div>`:'';
+  $('#busyMsg').hidden=!busy;$('#save').disabled=!!busy;
+}
+function openEditor(d){
+  if(!canEdit())return;
+  draft={id:d?.id||null,apt:d?.apt||cur,photos:(d?.photos||[]).map(p=>({...p})),audio:d?.audio?{...d.audio}:null,added:[]};
+  $('#edTitle').textContent=draft.id?'עריכת תקלה':'תקלה חדשה · '+aptName(draft.apt);
+  $('#tx').value=d?.text||'';$('#loc').value=d?.loc||'';$('#edErr').textContent='';$('#recMsg').textContent='';$('#dicPart').textContent='';
+  $('#delBtn').hidden=!draft.id;renderDraft();
+  if(!$('#ed').open)$('#ed').showModal();
+}
+function closeEditor(saved){
+  stopRec(true);stopCam();if(listening)stopDict();
+  if(!saved&&draft)draft.added.forEach(p=>api.remove(p).catch(()=>{}));
+  draft=null;if($('#ed').open)$('#ed').close();
+}
+function busyOn(t){busy++;$('#busyMsg').textContent=t;renderDraft()}
+function busyOff(){busy=Math.max(0,busy-1);renderDraft()}
+
+function shrink(f){return new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{const s=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(new Error('לא ניתן לעבד את התמונה')),'image/jpeg',.82)};
+  im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('לא ניתן לקרוא את התמונה'))};im.src=u})}
+async function uploadPhoto(b){
+  if(!draft)return;const d=draft;busyOn('מעלה תמונה…');
+  try{const p=`media/${rid()}.jpg`;const u=await api.upload(p,b,'image/jpeg');d.added.push(p);d.photos.push({p,u})}
+  catch(e){$('#edErr').textContent='התמונה לא נשמרה. '+errText(e)}
+  finally{busyOff()}
+}
+async function addPhotos(files){
+  for(const f of files){if(!draft)return;let b;try{b=await shrink(f)}catch(e){$('#edErr').textContent='התמונה לא נשמרה. '+errText(e);continue}await uploadPhoto(b)}
+}
+async function saveAudio(b){
+  if(!draft)return;const d=draft;
+  const t=((b.type||'audio/webm').toLowerCase().split(';')[0]).replace(/^video\//,'audio/');
+  const ext=(t.split('/')[1]||'webm').replace(/^x-/,'').replace(/[^a-z0-9]/g,'').slice(0,5)||'webm';
+  busyOn('שומר הקלטה…');
+  try{const p=`media/${rid()}.${ext}`;const u=await api.upload(p,b,t);d.added.push(p);d.audio={p,u,t}}
+  catch(e){$('#edErr').textContent='ההקלטה לא נשמרה. '+errText(e)}
+  finally{busyOff()}
+}
+
+/* camera */
+let camOff=!navigator.mediaDevices?.getUserMedia,camStream=null,shots=0;
+$('#camBtn').onclick=async()=>{
+  if(camOff){$('#cam').click();return}
+  try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false})}
+  catch(e){camOff=true;$('#cam').click();return}
+  shots=0;$('#cvCount').textContent='';$('#cvVid').srcObject=camStream;$('#cv').showModal();$('#cvVid').play().catch(()=>{});
+};
+function stopCam(){camStream?.getTracks().forEach(t=>t.stop());camStream=null;$('#cvVid').srcObject=null;if($('#cv').open)$('#cv').close()}
+$('#cvDone').onclick=stopCam;
+$('#cv').addEventListener('cancel',e=>{e.preventDefault();stopCam()});
+$('#cvShot').onclick=()=>{
+  const v=$('#cvVid');if(!v.videoWidth)return;
+  const s=Math.min(1,1600/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');
+  c.width=Math.round(v.videoWidth*s);c.height=Math.round(v.videoHeight*s);c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+  $('#cv').classList.add('flash');setTimeout(()=>$('#cv').classList.remove('flash'),150);
+  shots++;$('#cvCount').textContent=shots===1?'צולמה תמונה':`צולמו ${shots}`;
+  c.toBlob(b=>{if(b)uploadPhoto(b)},'image/jpeg',.82);
+};
+
+/* voice note */
+let mr=null,stream=null,recTimer=null,recStart=0,discard=false;
+let micOff=!(navigator.mediaDevices?.getUserMedia&&window.MediaRecorder);
+function recLabel(){const live=mr&&mr.state==='recording';$('#rec').classList.toggle('live',!!live);
+  $('#recLbl').textContent=live?`עצור (${Math.round((Date.now()-recStart)/1000)} שנ׳)`:micOff?'הקלט באפליקציה':'הקלט הודעה'}
+function stopRec(drop){if(mr&&mr.state==='recording'){discard=!!drop;mr.stop()}}
+$('#rec').onclick=async()=>{
+  if(mr&&mr.state==='recording'){stopRec(false);return}
+  if(micOff){$('#aufile').click();return}
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}
+  catch(e){micOff=true;recLabel();$('#recMsg').textContent='אין גישה למיקרופון. אפשר לאשר מיקרופון בהגדרות הדפדפן, או ללחוץ שוב כדי להקליט באפליקציית ההקלטות של הטלפון.';return}
+  const type=['audio/webm;codecs=opus','audio/webm','audio/mp4'].find(t=>MediaRecorder.isTypeSupported?.(t))||'';
+  const chunks=[];discard=false;
+  mr=new MediaRecorder(stream,type?{mimeType:type,audioBitsPerSecond:32000}:{audioBitsPerSecond:32000});
+  mr.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+  mr.onstop=()=>{stream?.getTracks().forEach(t=>t.stop());clearInterval(recTimer);const mt=mr.mimeType||type||'audio/webm';mr=null;recLabel();
+    if(!discard&&chunks.length)saveAudio(new Blob(chunks,{type:mt.split(';')[0]}))};
+  mr.start(1000);recStart=Date.now();recTimer=setInterval(recLabel,500);recLabel();$('#recMsg').textContent='מקליט… לחץ שוב כדי לעצור.';
+};
+$('#aufile').onchange=e=>{const f=e.target.files?.[0];e.target.value='';if(f)saveAudio(f)};
+$('#cam').onchange=e=>{const f=[...e.target.files];e.target.value='';addPhotos(f)};
+$('#gal').onchange=e=>{const f=[...e.target.files];e.target.value='';addPhotos(f)};
+$('#dph').onclick=e=>{const b=e.target.closest('[data-rmph]');if(b&&draft){draft.photos.splice(+b.dataset.rmph,1);renderDraft()}};
+$('#dau').onclick=e=>{if(e.target.id==='rmAu'&&draft){draft.audio=null;renderDraft()}};
+
+/* dictation (Chrome speech recognition) */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,listening=false;
+function stopDict(){try{rec?.stop()}catch(e){}}
+if(SR){$('#dic').hidden=false;
+  $('#dic').onclick=()=>{
+    if(listening){stopDict();return}
+    rec=new SR();rec.lang='he-IL';rec.interimResults=true;rec.continuous=true;
+    rec.onresult=e=>{let part='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal){const tx=$('#tx');tx.value=(tx.value.trim()?tx.value.trim()+' ':'')+r[0].transcript.trim()}else part+=r[0].transcript}$('#dicPart').textContent=part};
+    rec.onstart=()=>{listening=true;$('#dic').classList.add('live');$('#dic').setAttribute('aria-pressed','true')};
+    rec.onend=()=>{listening=false;$('#dic').classList.remove('live');$('#dic').setAttribute('aria-pressed','false');$('#dicPart').textContent=''};
+    rec.onerror=e=>{if(e.error==='not-allowed'){$('#recMsg').textContent='אין גישה למיקרופון להכתבה.'}};
+    try{rec.start()}catch(e){}
+  };
+}
+
+$('#edCancel').onclick=()=>closeEditor(false);
+$('#ed').addEventListener('cancel',e=>{e.preventDefault();closeEditor(false)});
+$('#save').onclick=async()=>{
+  if(busy||!draft)return;
+  const text=$('#tx').value.trim().slice(0,4000),loc=$('#loc').value.trim().slice(0,80);
+  if(!text&&!draft.photos.length&&!draft.audio){$('#edErr').textContent='כתוב מה הבעיה, צלם תמונה או הקלט הודעה.';return}
+  stopRec(false);if(busy)return;
+  const d=draft,old=d.id?defects.find(x=>x.id===d.id):null;
+  const data={apt:d.apt,text,loc,photos:d.photos,audio:d.audio||null,updatedAt:Date.now(),updatedBy:me.email.toLowerCase()};
+  $('#save').disabled=true;
+  try{
+    if(d.id)await api.updateDoc('defects/'+d.id,data);
+    else{await api.addDoc('defects',{...data,createdAt:Date.now(),createdBy:me.email.toLowerCase(),done:false,fixedOn:'',fixedBy:'',fixNote:''});if(filter==='done')filter='open'}
+    if(old){const keep=new Set([...d.photos.map(p=>p.p),d.audio?.p]);[...old.photos.map(p=>p.p),old.audio?.p].filter(p=>p&&!keep.has(p)).forEach(p=>api.remove(p).catch(()=>{}))}
+    closeEditor(true);renderAll();toast('התקלה נשמרה');
+  }catch(e){$('#edErr').textContent='השמירה נכשלה. '+errText(e)}
+  finally{$('#save').disabled=false}
+};
+$('#delBtn').onclick=()=>{delId=draft?.id;if(delId)$('#cf').showModal()};
+$('#cfNo').onclick=()=>$('#cf').close();
+$('#cfYes').onclick=async()=>{
+  const d=defects.find(x=>x.id===delId);$('#cf').close();if(!d)return;
+  try{await api.deleteDoc('defects/'+d.id);closeEditor(true);toast('התקלה נמחקה');
+    [...d.photos.map(p=>p.p),d.audio?.p].filter(Boolean).forEach(p=>api.remove(p).catch(()=>{}))}
+  catch(e){$('#edErr').textContent='המחיקה נכשלה. '+errText(e)}
+};
+
+/* fix / list actions */
+$('#list').onclick=async e=>{
+  const v=e.target.closest('[data-view]');if(v){if(v.dataset.view){$('#vwImg').src=v.dataset.view;$('#vw').showModal()}return}
+  const b=e.target.closest('[data-act]');if(!b||!canEdit())return;
+  const d=defects.find(x=>x.id===b.closest('.card').dataset.id);if(!d)return;
+  if(b.dataset.act==='edit')openEditor(d);
+  else if(b.dataset.act==='fix'){fixId=d.id;$('#fxDate').value=today();$('#fxBy').value='';$('#fxNote').value='';$('#fxErr').textContent='';$('#fx').showModal()}
+  else if(b.dataset.act==='unfix'){b.disabled=true;try{await api.updateDoc('defects/'+d.id,{done:false,fixedOn:'',fixedBy:'',fixNote:'',updatedAt:Date.now(),updatedBy:me.email.toLowerCase()});toast('הוחזר לרשימת הפתוחות')}catch(err){b.disabled=false;toast('לא נשמר. '+errText(err))}}
+};
+$('#fxCancel').onclick=()=>$('#fx').close();
+$('#fxSave').onclick=async()=>{
+  $('#fxSave').disabled=true;
+  try{await api.updateDoc('defects/'+fixId,{done:true,fixedOn:$('#fxDate').value||today(),fixedBy:$('#fxBy').value.trim().slice(0,80),fixNote:$('#fxNote').value.trim().slice(0,300),updatedAt:Date.now(),updatedBy:me.email.toLowerCase()});$('#fx').close();toast('סומן כתוקן')}
+  catch(e){$('#fxErr').textContent='לא נשמר. '+errText(e)}
+  finally{$('#fxSave').disabled=false}
+};
+$('#vwClose').onclick=()=>$('#vw').close();
+$('#vw').onclick=e=>{if(e.target.id!=='vwClose')$('#vw').close()};
+
+/* rename */
+$('#rnBtn').onclick=()=>{$('#rnName').value=aptName(cur);$('#rnErr').textContent='';$('#rn').showModal();$('#rnName').select()};
+$('#rnCancel').onclick=()=>$('#rn').close();
+$('#rnSave').onclick=async()=>{
+  const name=$('#rnName').value.trim().slice(0,40);
+  try{if(name&&name!=='דירה '+cur)await api.setDoc('apts/'+cur,{name});else await api.deleteDoc('apts/'+cur);$('#rn').close()}
+  catch(e){$('#rnErr').textContent='לא נשמר. '+errText(e)}
+};
+
+/* account + members */
+$('#uBtn').onclick=()=>{$('#umWho').textContent=`${me.email} · ${ROLES[role]}`;$('#mgr').hidden=role!=='owner';$('#mErr').textContent='';renderMembers();$('#um').showModal()};
+$('#umClose').onclick=()=>$('#um').close();
+function renderMembers(){
+  if(role!=='owner')return;
+  const mine=me.email.toLowerCase();
+  const rows=[...(mainOwner?[{email:mine,role:'owner',fixed:true}]:[]),...members.filter(m=>!(mainOwner&&m.email===mine))];
+  $('#mList').innerHTML=rows.map(m=>`<div class="mrow" data-email="${esc(m.email)}"><span class="me">${esc(m.email)}</span>${m.fixed?'<span class="small">מנהל ראשי</span>':`<select data-role aria-label="הרשאה">${Object.entries(ROLES).map(([k,v])=>`<option value="${k}"${k===m.role?' selected':''}>${v}</option>`).join('')}</select><button type="button" class="btn sm" data-rm>הסר</button>`}</div>`).join('');
+}
+$('#mList').onchange=async e=>{const s=e.target.closest('[data-role]');if(!s)return;const em=s.closest('.mrow').dataset.email;
+  try{await api.updateDoc('members/'+em,{role:s.value});toast('ההרשאה עודכנה')}catch(err){$('#mErr').textContent='לא נשמר. '+errText(err)}};
+$('#mList').onclick=async e=>{const b=e.target.closest('[data-rm]');if(!b)return;const em=b.closest('.mrow').dataset.email;
+  if(em===me.email.toLowerCase()){$('#mErr').textContent='אי אפשר להסיר את עצמך.';return}
+  try{await api.deleteDoc('members/'+em);toast('המשתמש הוסר')}catch(err){$('#mErr').textContent='לא הוסר. '+errText(err)}};
+$('#mAdd').onclick=async()=>{
+  const em=$('#mEmail').value.trim().toLowerCase(),r=$('#mRole').value;
+  if(!/^[^@\s/]+@[^@\s/]+\.[^@\s/]+$/.test(em)){$('#mErr').textContent='כתוב כתובת מייל תקינה.';return}
+  try{await api.setDoc('members/'+em,{role:r,addedBy:me.email.toLowerCase(),addedAt:Date.now()});$('#mEmail').value='';$('#mErr').textContent='';toast('נוסף: '+em)}
+  catch(e){$('#mErr').textContent='לא נוסף. '+errText(e)}
+};
+$('#mCopy').onclick=()=>{navigator.clipboard?.writeText(appUrl()).then(()=>toast('הכתובת הועתקה'),()=>toast(appUrl()))};
+
+/* nav */
+$('#apts').onclick=e=>{const b=e.target.closest('[data-apt]');if(!b)return;cur=+b.dataset.apt;try{localStorage.setItem('sb_apt',cur)}catch(x){}renderAll()};
+document.querySelector('.tabs').onclick=e=>{const t=e.target.closest('[data-f]');if(!t)return;filter=t.dataset.f;renderList()};
+$('#add').onclick=()=>openEditor(null);
+$('#copyBtn').onclick=()=>{
+  const open=defects.filter(d=>d.apt===cur&&!d.done).sort((a,b)=>a.createdAt-b.createdAt);
+  const lines=open.map((d,i)=>`${i+1}. ${d.loc?'['+d.loc+'] ':''}${d.text||(d.audio?'(הודעה קולית)':'(תמונה)')}${d.photos.length?` · ${d.photos.length} תמונות`:''}`);
+  const txt=`${aptName(cur)} · תקלות פתוחות (${open.length})\n${lines.join('\n')||'אין תקלות פתוחות'}`;
+  navigator.clipboard?.writeText(txt).then(()=>toast('הרשימה הועתקה'),()=>toast('ההעתקה לא הצליחה'))??toast('ההעתקה לא זמינה כאן');
+};
+
+api.onAuth(onUser);
+</script>
+</body>
+</html>

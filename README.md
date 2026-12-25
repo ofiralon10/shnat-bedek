@@ -1,1 +1,33 @@
-# shnat-bedek
+# שנת בדק: אפליקציה עצמאית
+
+קובץ HTML אחד, בלי שלב בנייה, עם Firebase (Auth, Firestore, Storage) ופריסה ב-GitHub Pages.
+
+## מה יש בפנים
+- `index.html`: האפליקציה. בראש הקובץ: `FIREBASE_CONFIG` ו-`VERSION` (מתחיל ב-1.000).
+- `firestore.rules`: חוקי הגישה לנתונים.
+- `storage.rules`: חוקי הגישה לתמונות ולהקלטות.
+
+## כניסה והרשאות
+- כניסה עם Google, או עם קישור שנשלח למייל.
+- המנהל הראשי מוגדר רק בשני קבצי ה-rules (בפונקציה `isMainOwner`), כדי שהמייל לא יופיע בקובץ הציבורי. הוא לא צריך הזמנה.
+- כל השאר נכנסים רק אחרי שמנהל הוסיף את המייל שלהם במסך "החשבון שלי":
+  - **מנהל**: הכל, כולל ניהול משתמשים.
+  - **עורך**: מוסיף, עורך, מסמן כתוקן ומוחק תקלות.
+  - **צופה**: רואה בלבד.
+- ההרשאות נאכפות בשרת דרך ה-rules, לא רק בממשק.
+
+## נתונים
+- `members/{email}`: `{role, addedBy, addedAt}`
+- `apts/{1..10}`: `{name}`
+- `defects/{id}`: `{apt, text, loc, photos:[{p,u}], audio:{p,u,t}|null, createdAt, createdBy, updatedAt, updatedBy, done, fixedOn, fixedBy, fixNote}`
+- קבצים ב-Storage תחת `media/`. תמונות מוקטנות ל-1600 פיקסלים JPEG לפני העלאה.
+
+## הקמה
+1. **פרויקט Firebase**: פרויקט קיים (למשל זה של Soundcheck) או חדש. ב-Storage, פרויקט חדש צריך תוכנית Blaze (תשלום לפי שימוש, עם מכסה חינמית).
+2. **Authentication > Sign-in method**: להפעיל Google, ו-Email/Password עם האפשרות Email link (passwordless sign-in).
+3. **Authentication > Settings > Authorized domains**: להוסיף את `<username>.github.io`.
+4. **Firestore** ו-**Storage**: ליצור אם עוד לא קיימים, ולהדביק את קבצי ה-rules. ב-Storage המסוף יבקש אישור לקרוא מ-Firestore: לאשר.
+5. **Project settings > Your apps**: להוסיף Web app ולהעתיק את ה-config ל-`FIREBASE_CONFIG`.
+6. **GitHub**: ריפו (למשל `shnat-bedek`), להעלות רק את `index.html` (בלי קבצי ה-rules), ולהפעיל Pages מה-branch הראשי.
+
+מפתח ה-API של Firebase בקובץ ציבורי זה תקין: האבטחה היא ב-rules.
