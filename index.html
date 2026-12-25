@@ -264,6 +264,11 @@ body.ro .edonly{display:none!important}
         <button type="button" class="btn" id="mCopy">העתק את כתובת האפליקציה</button>
         <p class="err" id="mErr"></p>
       </div>
+      <h4>ייבוא תקלות</h4>
+      <p class="small">ייבוא חד-פעמי של תקלות מקובץ שהוכן מהגרסה הקודמת. ייבוא חוזר של אותו קובץ לא יוצר כפילויות.</p>
+      <button type="button" class="btn" id="impBtn">בחר קובץ לייבוא</button>
+      <input type="file" id="impFile" accept=".json,application/json" hidden>
+      <p class="small" id="impMsg" role="status"></p>
     </div>
     <div class="foot"><button type="button" class="btn" id="outBtn">יציאה מהחשבון</button><button type="button" class="btn pri" id="umClose">סגור</button></div>
   </div>
@@ -277,7 +282,7 @@ body.ro .edonly{display:none!important}
 <div id="toast" role="status" hidden></div>
 <script>
 /* ===== הגדרות: למלא לפני העלאה ===== */
-const VERSION='1.000';
+const VERSION='1.001';
 // המנהל הראשי מוגדר רק בקבצי ה-rules ב-Firebase, כדי שהמייל לא יופיע בקובץ הציבורי.
 // מ-Firebase Console > Project settings > Your apps > Web app > SDK setup and configuration
 const FIREBASE_CONFIG={
@@ -394,7 +399,7 @@ function startData(){
     defects=docs.map(({id,data:v})=>({id,apt:+v.apt,text:String(v.text||''),loc:String(v.loc||''),
       photos:Array.isArray(v.photos)?v.photos.filter(p=>p&&p.u).map(p=>({p:String(p.p||''),u:String(p.u)})):[],
       audio:v.audio&&v.audio.u?{p:String(v.audio.p||''),u:String(v.audio.u),t:String(v.audio.t||'')}:null,
-      createdAt:+v.createdAt||0,createdBy:String(v.createdBy||''),done:!!v.done,fixedOn:String(v.fixedOn||''),fixedBy:String(v.fixedBy||''),fixNote:String(v.fixNote||'')}));
+      createdAt:+v.createdAt||0,createdBy:String(v.createdBy||''),importedFrom:String(v.importedFrom||''),done:!!v.done,fixedOn:String(v.fixedOn||''),fixedBy:String(v.fixedBy||''),fixNote:String(v.fixNote||'')}));
     loaded=true;renderAll();
   },e=>{clearTimeout(t);loaded=true;status('הנתונים לא נטענו. '+errText(e));renderAll()}));
   if(role==='owner')unsub.push(api.listen('members',docs=>{members=docs.map(d=>({email:d.id,role:String(d.data?.role||''),addedBy:String(d.data?.addedBy||'')}));renderMembers()},()=>{}));
@@ -615,6 +620,40 @@ $('#mAdd').onclick=async()=>{
   if(!/^[^@\s/]+@[^@\s/]+\.[^@\s/]+$/.test(em)){$('#mErr').textContent='כתוב כתובת מייל תקינה.';return}
   try{await api.setDoc('members/'+em,{role:r,addedBy:me.email.toLowerCase(),addedAt:Date.now()});$('#mEmail').value='';$('#mErr').textContent='';toast('נוסף: '+em)}
   catch(e){$('#mErr').textContent='לא נוסף. '+errText(e)}
+};
+/* one-time import from a file exported from the Claude page */
+$('#impBtn').onclick=()=>$('#impFile').click();
+$('#impFile').onchange=async e=>{
+  const f=e.target.files?.[0];e.target.value='';if(!f||role!=='owner')return;
+  const msg=t=>{$('#impMsg').textContent=t};
+  const readText=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result));r.onerror=rej;r.readAsText(b)});
+  let data;try{data=JSON.parse(await readText(f))}catch(x){msg('הקובץ לא נקרא.');return}
+  if(data?.format!=='shnat-bedek-export'||!Array.isArray(data.defects)){msg('זה לא קובץ ייבוא של שנת בדק.');return}
+  const have=new Set(defects.map(d=>d.importedFrom).filter(Boolean));
+  const todo=data.defects.filter(d=>d&&typeof d.srcId==='string'&&!have.has(d.srcId));
+  $('#impBtn').disabled=true;let ok=0,fail=0;
+  const toBlob=(b64,type)=>{const bin=atob(String(b64)),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);return new Blob([u8],{type})};
+  for(const d of todo){
+    msg(`מייבא ${ok+fail+1} מתוך ${todo.length}…`);
+    try{
+      const photos=[];
+      for(const p of (Array.isArray(d.photos)?d.photos:[]).slice(0,30)){
+        const t=/^image\/(jpeg|png|webp)$/.test(p?.type)?p.type:'image/jpeg';
+        const path=`media/${rid()}.${t.split('/')[1].replace('jpeg','jpg')}`;
+        photos.push({p:path,u:await api.upload(path,toBlob(p.b64,t),t)});
+      }
+      let audio=null;
+      if(d.audio?.b64){const t=/^audio\/[a-z0-9.+-]+$/.test(d.audio.type)?d.audio.type:'audio/webm';const path=`media/${rid()}.${(t.split('/')[1]||'webm').replace(/^x-/,'').replace(/[^a-z0-9]/g,'').slice(0,5)}`;audio={p:path,u:await api.upload(path,toBlob(d.audio.b64,t),t),t}}
+      const apt=Math.min(N,Math.max(1,parseInt(d.apt)||1));
+      await api.addDoc('defects',{apt,text:String(d.text||'').slice(0,4000),loc:String(d.loc||'').slice(0,80),photos,audio,
+        createdAt:+d.createdAt||Date.now(),createdBy:me.email.toLowerCase(),updatedAt:Date.now(),updatedBy:me.email.toLowerCase(),
+        done:!!d.done,fixedOn:String(d.fixedOn||''),fixedBy:String(d.fixedBy||'').slice(0,80),fixNote:String(d.fixNote||'').slice(0,300),importedFrom:d.srcId});
+      ok++;
+    }catch(x){fail++}
+  }
+  for(const [n,name] of Object.entries(data.apts||{})){const k=parseInt(n);if(k>=1&&k<=N&&typeof name==='string'&&name.trim()&&!apts[k]){try{await api.setDoc('apts/'+k,{name:name.trim().slice(0,40)})}catch(x){}}}
+  $('#impBtn').disabled=false;
+  msg(todo.length?`יובאו ${ok} תקלות${fail?`, ${fail} נכשלו. אפשר לנסות שוב, ומה שכבר יובא לא ייובא פעמיים.`:'.'}`:'כל התקלות שבקובץ כבר נמצאות באפליקציה.');
 };
 $('#mCopy').onclick=()=>{navigator.clipboard?.writeText(appUrl()).then(()=>toast('הכתובת הועתקה'),()=>toast(appUrl()))};
 
