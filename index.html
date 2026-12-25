@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <meta name="theme-color" content="#0f4c5c">
 <title>שנת בדק</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -19,7 +19,10 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,"Segoe UI",Arial,sans-serif;overflow-x:clip;padding-bottom:96px}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
-button:focus-visible,input:focus-visible,textarea:focus-visible,label:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+button:focus-visible,.mb:focus-within{outline:2px solid var(--pri);outline-offset:2px}
+header button:focus-visible,#aptBar button:focus-visible,#cv button:focus-visible,#vw button:focus-visible{outline-color:#fff}
+input:focus,textarea:focus,select:focus{outline:0;border-color:var(--pri)!important;box-shadow:inset 0 0 0 1px var(--pri)}
+[tabindex="-1"]:focus{outline:0}
 header{background:var(--band);color:#fff;padding:10px 12px 6px}
 .wrap{max-width:900px;margin:0 auto}
 h1{margin:0;font-size:24px;line-height:1.1;font-weight:700}
@@ -75,6 +78,16 @@ dialog::backdrop{background:rgba(5,15,20,.55)}
 @media(max-width:700px){dialog.sheet{margin:auto auto 0;border-radius:18px 18px 0 0}}
 .dlg{padding:18px 16px calc(16px + env(safe-area-inset-bottom));display:grid;gap:12px}
 .dlg h3{margin:0;font-size:22px}
+.dlg p:empty,.dlg div:empty{display:none}
+@media(max-width:700px){
+  #ed,#ar{width:100%;height:100dvh;max-height:100dvh;margin:0;border-radius:0}
+  #ed .dlg,#ar .dlg{min-height:100%;display:flex;flex-direction:column;padding-bottom:0}
+  #ed .foot,#ar .foot{position:sticky;bottom:0;margin:auto -16px 0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);z-index:2}
+}
+.row{display:flex;gap:8px;align-items:center}.row>select,.row>input{flex:1}
+.row .ic{flex:none;border:1px solid var(--line)}
+.ic.red{color:#d33a2c}
+#arList{display:grid;gap:8px}
 label.f{display:grid;gap:4px;font-weight:500;font-size:15px}
 input[type=text],input[type=date],textarea{width:100%;font-size:16px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
 textarea{min-height:96px;resize:vertical}
@@ -89,8 +102,8 @@ textarea{min-height:96px;resize:vertical}
 #rec.live{background:var(--acc);color:#fff}
 .small{font-size:14px;color:var(--mut);margin:0}
 .dph{display:flex;gap:8px;flex-wrap:wrap}
-.dph .ph{width:76px;height:76px}
-.rm{position:absolute;top:2px;inset-inline-start:2px;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;font-size:18px;line-height:28px}
+.dph .ph{width:88px;height:88px}
+.rm{position:absolute;top:2px;inset-inline-start:2px;width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.7);color:#fff;font-size:22px;line-height:34px}
 .aurow{display:flex;gap:8px;align-items:center}
 .aurow audio{flex:1}
 .foot{display:flex;gap:8px;flex-wrap:wrap}
@@ -99,6 +112,7 @@ textarea{min-height:96px;resize:vertical}
 #vw{background:#000;width:100%;height:100%;max-height:100dvh;border-radius:0}
 #vw img,#vw video{width:100%;height:100%;object-fit:contain;display:block}
 #vw button{position:fixed;top:12px;inset-inline-end:12px;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;font-size:24px}
+#vw #vwDel{inset-inline-end:auto;inset-inline-start:12px;display:grid;place-items:center}#vwDel svg{width:24px;height:24px}
 #cv{background:#000;width:100%;height:100%;max-width:100%;max-height:100dvh;border-radius:0;overflow:hidden}
 #cvVid{width:100%;height:100%;object-fit:contain;display:block}
 .cvbar{position:fixed;inset-inline:0;bottom:0;padding:16px 20px calc(20px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr auto 1fr;align-items:center;background:linear-gradient(transparent,rgba(0,0,0,.6))}
@@ -199,13 +213,14 @@ body.ro .edonly{display:none!important}
 
 <dialog id="ed" class="sheet" aria-labelledby="edTitle">
   <form class="dlg" method="dialog">
-    <h3 id="edTitle">תקלה חדשה</h3>
+    <h3 id="edTitle" tabindex="-1" autofocus>תקלה חדשה</h3>
     <label class="f">מה הבעיה
       <span class="txw"><textarea id="tx" placeholder="למשל: סדק בקיר ליד החלון"></textarea>
       <button type="button" class="ic" id="dic" hidden aria-label="הכתבה בקול" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></span>
     </label>
     <p id="dicPart"></p>
-    <label class="f">אזור בדירה (לא חובה)<select id="loc"></select></label>
+    <div class="f2"><label class="f" for="loc">אזור בדירה (לא חובה)</label>
+      <div class="row"><select id="loc"></select><button type="button" class="ic" id="arBtn" aria-label="עריכת רשימת האזורים" title="עריכת רשימת האזורים"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button></div></div>
     <label class="f" id="locNewBox" hidden>שם האזור החדש<input type="text" id="locNew" maxlength="80" autocomplete="off" placeholder="למשל: חדר ארונות"></label>
     <div class="media">
       <button type="button" class="mb" id="camBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>צלם תמונה</button>
@@ -245,15 +260,27 @@ body.ro .edonly{display:none!important}
   <form class="dlg" method="dialog">
     <h3 id="rnTitle">שם הדירה</h3>
     <label class="f">שם חדש<input type="text" id="rnName" autocomplete="off"></label>
+    <button type="button" class="btn" id="rnAreas">עריכת רשימת האזורים בדירה</button>
     <p class="err" id="rnErr"></p>
     <div class="foot"><button type="button" class="btn" id="rnCancel">ביטול</button><button type="button" class="btn pri" id="rnSave">שמור</button></div>
+  </form>
+</dialog>
+
+<dialog id="ar" class="sheet" aria-labelledby="arTitle">
+  <form class="dlg" method="dialog">
+    <h3 id="arTitle" tabindex="-1" autofocus></h3>
+    <p class="small">שינוי שם מעדכן גם את התקלות של הדירה הזו. תקלות באזור שהוסר נשארות כמו שהן.</p>
+    <div id="arList"></div>
+    <div class="row"><input type="text" id="arNew" maxlength="80" autocomplete="off" placeholder="אזור חדש" aria-label="אזור חדש"><button type="button" class="btn" id="arAdd">הוסף</button></div>
+    <p class="err" id="arErr" role="status"></p>
+    <div class="foot"><button type="button" class="btn" id="arCancel">ביטול</button><button type="button" class="btn pri" id="arSave">שמור רשימה</button></div>
   </form>
 </dialog>
 
 <dialog id="cf" aria-labelledby="cfTitle">
   <form class="dlg" method="dialog">
     <h3 id="cfTitle">למחוק את התקלה?</h3>
-    <p class="small">התקלה, התמונות, הסרטונים וההקלטה שלה יימחקו לצמיתות.</p>
+    <p class="small" id="cfText"></p>
     <div class="foot"><button type="button" class="btn" id="cfNo">ביטול</button><button type="button" class="btn danger" id="cfYes">מחק</button></div>
   </form>
 </dialog>
@@ -304,12 +331,12 @@ body.ro .edonly{display:none!important}
 <dialog id="cv" aria-label="מצלמה"><video id="cvVid" playsinline muted autoplay></video>
   <div class="cvbar"><button type="button" id="cvDone">סיום</button><button type="button" id="cvShot" aria-label="צילום"></button><span id="cvCount"></span></div></dialog>
 
-<dialog id="vw" aria-label="תמונה"><img id="vwImg" alt="תמונת התקלה"><video id="vwVid" controls playsinline hidden></video><button type="button" id="vwClose" aria-label="סגירה">×</button></dialog>
+<dialog id="vw" aria-label="תמונה"><img id="vwImg" alt="תמונת התקלה"><video id="vwVid" controls playsinline hidden></video><button type="button" id="vwDel" class="edonly" aria-label="מחיקה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button><button type="button" id="vwClose" aria-label="סגירה">×</button></dialog>
 
 <div id="toast" role="status" hidden></div>
 <script>
 /* ===== הגדרות: למלא לפני העלאה ===== */
-const VERSION='1.004';
+const VERSION='1.005';
 // המנהל הראשי מוגדר רק בקבצי ה-rules ב-Firebase, כדי שהמייל לא יופיע בקובץ הציבורי.
 // מ-Firebase Console > Project settings > Your apps > Web app > SDK setup and configuration
 const FIREBASE_CONFIG={
@@ -325,7 +352,7 @@ const FIREBASE_CONFIG={
 /*FB-START*/
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {getAuth,onAuthStateChanged,sendSignInLinkToEmail,isSignInWithEmailLink,signInWithEmailLink,GoogleAuthProvider,signInWithPopup,signOut} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-import {getFirestore,collection,doc,onSnapshot,addDoc,updateDoc,setDoc,deleteDoc,getDoc,serverTimestamp,arrayUnion} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import {getFirestore,collection,doc,onSnapshot,addDoc,updateDoc,setDoc,deleteDoc,getDoc,serverTimestamp,arrayUnion,arrayRemove} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 import {getStorage,ref,uploadBytesResumable,getDownloadURL,deleteObject} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js';
 const fbApp=initializeApp(FIREBASE_CONFIG);
 const auth=getAuth(fbApp),fs=getFirestore(fbApp),st=getStorage(fbApp);
@@ -345,6 +372,8 @@ const api={
   listen:(coll,next,err)=>onSnapshot(collection(fs,coll),s=>next(s.docs.map(d=>({id:d.id,data:d.data()}))),err),
   now:()=>serverTimestamp(),
   union:v=>arrayUnion(v),
+  without:v=>arrayRemove(v),
+  mergeDoc:(path,data)=>setDoc(doc(fs,path),data,{merge:true}),
   upload:async(path,blob,type,prog)=>{const r=ref(st,path),t=uploadBytesResumable(r,blob,{contentType:type});if(prog)t.on('state_changed',s=>prog(Math.round(100*s.bytesTransferred/(s.totalBytes||1))),()=>{});await t;return getDownloadURL(r)},
   remove:path=>deleteObject(ref(st,path)),
 };
@@ -354,7 +383,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const N=10,LOCS=['מטבח','סלון','חדר שינה','חדר רחצה','שירותים','מרפסת','ממ"ד','מסדרון','חלונות','דלת כניסה','חדר ילדים','מחסן','חניה'];
 const ROLES={owner:'מנהל',editor:'עורך',viewer:'צופה'};
-let me=null,role=null,apts={},defects=[],members=[],cur=1,filter='open',draft=null,busy=0,fixId=null,delId=null,loaded=false,synced=false;
+let me=null,role=null,apts={},areas={},defects=[],members=[],cur=1,filter='open',draft=null,busy=0,fixId=null,delId=null,loaded=false,synced=false;
 let unsub=[];
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fmtDay=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return m?`${+m[3]}.${+m[2]}.${m[1]}`:''};
@@ -421,7 +450,7 @@ async function onUser(user){
 /* ---------- data ---------- */
 function startData(){
   const t=setTimeout(()=>status('הנתונים עוד לא נטענו. בודק חיבור…'),10000);
-  unsub.push(api.listen('apts',docs=>{apts={};docs.forEach(d=>{if(d.data?.name)apts[d.id]=String(d.data.name)});renderAll()},()=>{}));
+  unsub.push(api.listen('apts',docs=>{apts={};areas={};docs.forEach(d=>{if(d.data?.name)apts[d.id]=String(d.data.name);if(Array.isArray(d.data?.areas))areas[d.id]=d.data.areas.map(String).filter(Boolean)});renderAll()},()=>{}));
   unsub.push(api.listen('defects',docs=>{
     clearTimeout(t);status('');
     defects=docs.map(({id,data:v})=>({id,apt:+v.apt,text:String(v.text||''),loc:String(v.loc||''),
@@ -446,15 +475,15 @@ const isVid=p=>/\.(mp4|webm|mov|3gp|mkv|m4v)$/i.test(p.p);
 const thumb=p=>isVid(p)?`<video src="${esc(safeUrl(p.u))}#t=0.1" preload="metadata" muted playsinline></video>`:`<img src="${esc(safeUrl(p.u))}" alt="" loading="lazy">`;
 const icon=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${p}</svg>`;
 const IC={cam:icon('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'),vid:icon('<rect x="3" y="6" width="12" height="12" rx="2"/><path d="M15 11l6-3.5v9L15 13z"/>'),edit:icon('<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>'),
-  info:icon('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6v.1"/>'),ok:icon('<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16 9.5"/>'),back:icon('<path d="M9 7H5V3"/><path d="M5 7a8.5 8.5 0 1 1-1.5 6"/>')};
+  info:icon('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6v.1"/>'),ok:icon('<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16 9.5"/>'),del:icon('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>'),back:icon('<path d="M9 7H5V3"/><path d="M5 7a8.5 8.5 0 1 1-1.5 6"/>')};
 const infoOpen=new Set(),ups=new Map(); // ups: uploads started from a card, by defect id
 function card(d){
-  const ph=d.photos.map((p,i)=>`<button class="ph${isVid(p)?' v':''}" data-view="${esc(safeUrl(p.u))}"${isVid(p)?' data-v':''} aria-label="${isVid(p)?'הפעלת סרטון':'הגדלת תמונה'} ${i+1}">${thumb(p)}</button>`).join('');
+  const ph=d.photos.map((p,i)=>`<button class="ph${isVid(p)?' v':''}" data-view="${esc(safeUrl(p.u))}" data-p="${esc(p.p)}"${isVid(p)?' data-v':''} aria-label="${isVid(p)?'הפעלת סרטון':'הגדלת תמונה'} ${i+1}">${thumb(p)}</button>`).join('');
   const body=d.text?`<p class="tx">${esc(d.text)}</p>`:(d.audio||ph?'':'<p class="tx mut">ללא תיאור</p>');
   const inf=infoOpen.has(d.id),up=ups.get(d.id);
   return `<article class="card${d.done?' done':''}" data-id="${esc(d.id)}">
     <div>${d.loc?`<span class="loc">${esc(d.loc)}</span>`:''}
-    ${body}${ph?`<div class="phs">${ph}</div>`:''}${d.audio?`<audio controls preload="metadata" src="${esc(safeUrl(d.audio.u))}"></audio>`:''}
+    ${body}${ph?`<div class="phs">${ph}</div>`:''}${d.audio?`<div class="aurow"><audio controls preload="metadata" src="${esc(safeUrl(d.audio.u))}"></audio><button class="ic red edonly" data-act="rmaudio" aria-label="מחיקת ההקלטה" title="מחיקת ההקלטה">${IC.del}</button></div>`:''}
     ${d.done?`<p class="fx">תוקן ב-${esc(fmtDay(d.fixedOn))}${d.fixedBy?' על ידי '+esc(d.fixedBy):''}${d.fixNote?' · '+esc(d.fixNote):''}</p>`:''}
     <p class="inf"${inf?'':' hidden'}>נוסף ב-${esc(fmtTs(d.createdAt))}${d.createdBy?' על ידי '+esc(d.createdBy.split('@')[0]):''}</p>
     <p class="up${up?.bad?' bad':''}" role="status"${up?'':' hidden'}>${esc(up?.text)}</p>
@@ -478,8 +507,10 @@ function renderLists(){
   $('#fixers').innerHTML=[...new Set(defects.map(d=>d.fixedBy).filter(Boolean))].map(l=>`<option value="${esc(l)}">`).join('');
 }
 const NEW='__new__';
-function fillLocs(v){ // built when the editor opens, so a live update never resets the choice
-  const all=[...new Set([...LOCS,...defects.map(d=>d.loc).filter(Boolean),...(v?[v]:[])])];
+// An apartment uses the default areas, plus any its defects mention, until its list is edited.
+const areasOf=n=>areas[n]||[...new Set([...LOCS,...defects.filter(d=>d.apt===n).map(d=>d.loc).filter(Boolean)])];
+function fillLocs(v,apt){ // built when the editor opens, so a live update never resets the choice
+  const all=[...new Set([...areasOf(apt),...(v?[v]:[])])];
   $('#loc').innerHTML='<option value="">ללא אזור</option>'+all.map(l=>`<option value="${esc(l)}">${esc(l)}</option>`).join('')+`<option value="${NEW}">+ הוסף אזור חדש…</option>`;
   $('#loc').value=v;$('#locNew').value='';$('#locNewBox').hidden=true;
 }
@@ -496,9 +527,9 @@ function renderDraft(){
 }
 function openEditor(d){
   if(!canEdit())return;
-  draft={id:d?.id||null,apt:d?.apt||cur,photos:(d?.photos||[]).map(p=>({...p})),audio:d?.audio?{...d.audio}:null,added:[],had:new Set((d?.photos||[]).map(p=>p.p))};
+  draft={id:d?.id||null,apt:d?.apt||cur,photos:(d?.photos||[]).map(p=>({...p})),audio:d?.audio?{...d.audio}:null,added:[],had:new Set((d?.photos||[]).map(p=>p.p)),hadAu:d?.audio?.p||''};
   $('#edTitle').textContent=draft.id?'עריכת תקלה':'תקלה חדשה · '+aptName(draft.apt);
-  $('#tx').value=d?.text||'';fillLocs(d?.loc||'');$('#edErr').textContent='';$('#recMsg').textContent='';$('#dicPart').textContent='';
+  $('#tx').value=d?.text||'';fillLocs(d?.loc||'',draft.apt);$('#edErr').textContent='';$('#recMsg').textContent='';$('#dicPart').textContent='';
   $('#delBtn').hidden=!draft.id;renderDraft();
   if(!$('#ed').open)$('#ed').showModal();
 }
@@ -673,6 +704,8 @@ $('#save').onclick=async()=>{
   if(!text&&!draft.photos.length&&!draft.audio){$('#edErr').textContent='כתוב מה הבעיה, צלם תמונה או הקלט הודעה.';return}
   const old=d.id?defects.find(x=>x.id===d.id):null;
   // keep anything added from the card, or by someone else, while this form was open
+  // and leave out anything removed meanwhile
+  if(old){d.photos=d.photos.filter(p=>!d.had.has(p.p)||old.photos.some(x=>x.p===p.p));if(d.audio&&d.audio.p===d.hadAu&&!old.audio)d.audio=null}
   if(old)old.photos.forEach(p=>{if(!d.had.has(p.p)&&!d.photos.some(x=>x.p===p.p))d.photos.push(p)});
   const data={apt:d.apt,text,loc,photos:d.photos,audio:d.audio||null,updatedAt:Date.now(),updatedBy:me.email.toLowerCase()};
   $('#save').disabled=true;
@@ -680,28 +713,77 @@ $('#save').onclick=async()=>{
     if(d.id)await api.updateDoc('defects/'+d.id,data);
     else{await api.addDoc('defects',{...data,createdAt:Date.now(),createdBy:me.email.toLowerCase(),done:false,fixedOn:'',fixedBy:'',fixNote:''});if(filter==='done')filter='open'}
     if(old){const keep=new Set([...d.photos.map(p=>p.p),d.audio?.p]);[...old.photos.map(p=>p.p),old.audio?.p].filter(p=>p&&!keep.has(p)).forEach(p=>api.remove(p).catch(()=>{}))}
+    if(isNew&&areas[d.apt]&&!areas[d.apt].includes(loc))saveAreas(d.apt,[...areas[d.apt],loc]).catch(()=>{});
     closeEditor(true);renderAll();toast('התקלה נשמרה');
   }catch(e){$('#edErr').textContent='השמירה נכשלה. '+errText(e)}
   finally{$('#save').disabled=false}
 };
-$('#delBtn').onclick=()=>{delId=draft?.id;if(delId)$('#cf').showModal()};
+let cfGo=null;
+function confirmDel(title,text,go){$('#cfTitle').textContent=title;$('#cfText').textContent=text;cfGo=go;$('#cf').showModal()}
+$('#delBtn').onclick=()=>{delId=draft?.id;if(delId)confirmDel('למחוק את התקלה?','התקלה, התמונות, הסרטונים וההקלטה שלה יימחקו לצמיתות.',delDefect)};
 $('#cfNo').onclick=()=>$('#cf').close();
-$('#cfYes').onclick=async()=>{
-  const d=defects.find(x=>x.id===delId);$('#cf').close();if(!d)return;
+$('#cfYes').onclick=()=>{$('#cf').close();const go=cfGo;cfGo=null;go?.()};
+async function delDefect(){
+  const d=defects.find(x=>x.id===delId);if(!d)return;
   try{await api.deleteDoc('defects/'+d.id);closeEditor(true);toast('התקלה נמחקה');
     [...d.photos.map(p=>p.p),d.audio?.p].filter(Boolean).forEach(p=>api.remove(p).catch(()=>{}))}
   catch(e){$('#edErr').textContent='המחיקה נכשלה. '+errText(e)}
+}
+/* remove one photo, video or voice note from a saved defect */
+async function delMedia(id,change,path){
+  try{await api.updateDoc('defects/'+id,{...change,updatedAt:Date.now(),updatedBy:me.email.toLowerCase()});api.remove(path).catch(()=>{});
+    if($('#vw').open)$('#vw').close();toast('נמחק')}
+  catch(e){toast('המחיקה נכשלה. '+errText(e))}
+}
+let vwAt=null; // {id,p}: what the viewer is showing
+$('#vwDel').onclick=()=>{
+  const at=vwAt,p=defects.find(d=>d.id===at?.id)?.photos.find(x=>x.p===at.p);if(!p||!canEdit())return;
+  confirmDel(isVid(p)?'למחוק את הסרטון?':'למחוק את התמונה?','המחיקה היא לצמיתות.',()=>delMedia(at.id,{photos:api.without({p:p.p,u:p.u})},p.p));
+};
+
+/* areas of one apartment */
+let arApt=1,arRows=[]; // rows: {was,name}
+const saveAreas=(n,list)=>api.mergeDoc('apts/'+n,{name:aptName(n),areas:list});
+function openAreas(n){arApt=n;arRows=areasOf(n).map(a=>({was:a,name:a}));$('#arTitle').textContent='אזורים ב'+aptName(n);$('#arErr').textContent='';$('#arNew').value='';renderAreas();$('#ar').showModal()}
+function renderAreas(){$('#arList').innerHTML=arRows.map((r,i)=>`<div class="row"><input type="text" maxlength="80" autocomplete="off" data-ar="${i}" aria-label="שם אזור" value="${esc(r.name)}"><button type="button" class="ic red" data-arm="${i}" aria-label="הסרת ${esc(r.name)}">${IC.del}</button></div>`).join('')}
+function addArea(){const v=$('#arNew').value.trim();if(!v)return true;
+  if(arRows.some(r=>r.name.trim()===v)){$('#arErr').textContent=`"${v}" כבר ברשימה.`;return false}
+  arRows.push({was:'',name:v});$('#arNew').value='';$('#arErr').textContent='';renderAreas();return true}
+$('#arBtn').onclick=()=>{if(draft)openAreas(draft.apt)};
+$('#rnAreas').onclick=()=>{$('#rn').close();openAreas(cur)};
+$('#arCancel').onclick=()=>$('#ar').close();
+$('#arAdd').onclick=()=>{if(addArea())$('#arNew').focus()};
+$('#arNew').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();addArea()}};
+$('#arList').oninput=e=>{const i=e.target.dataset.ar;if(i!==undefined)arRows[i].name=e.target.value};
+$('#arList').onkeydown=e=>{if(e.key==='Enter'&&e.target.dataset.ar!==undefined)e.preventDefault()};
+$('#arList').onclick=e=>{const b=e.target.closest('[data-arm]');if(b){arRows.splice(+b.dataset.arm,1);renderAreas()}};
+$('#arSave').onclick=async()=>{
+  if(!addArea())return; // include a name typed but not yet added
+  const n=arApt,rows=arRows.map(r=>({was:r.was,name:r.name.trim()})),names=rows.map(r=>r.name);
+  if(names.includes('')){$('#arErr').textContent='יש אזור בלי שם. כתוב שם או הסר אותו.';return}
+  const dup=names.find((x,i)=>names.indexOf(x)!==i);if(dup){$('#arErr').textContent=`"${dup}" מופיע פעמיים.`;return}
+  const ren=new Map(rows.filter(r=>r.was&&r.was!==r.name).map(r=>[r.was,r.name]));
+  $('#arSave').disabled=true;
+  try{
+    await saveAreas(n,names);areas[n]=names;
+    const todo=defects.filter(d=>d.apt===n&&ren.has(d.loc)).map(d=>api.updateDoc('defects/'+d.id,{loc:ren.get(d.loc),updatedAt:Date.now(),updatedBy:me.email.toLowerCase()}));
+    const bad=(await Promise.allSettled(todo)).filter(r=>r.status==='rejected').length;
+    if(draft&&$('#loc').value!==NEW){const v=$('#loc').value,o=draft.id&&defects.find(d=>d.id===draft.id)?.loc;fillLocs(ren.get(v)||(names.includes(v)||v===o?v:''),n)}
+    $('#ar').close();toast(bad?`הרשימה נשמרה, אבל ${bad} תקלות לא עודכנו.`:'רשימת האזורים נשמרה');
+  }catch(e){$('#arErr').textContent=/permission/.test(e?.code||'')?'חוקי ה-Firestore ב-Firebase לא מאפשרים לשמור את רשימת האזורים.':'לא נשמר. '+errText(e)}
+  finally{$('#arSave').disabled=false}
 };
 
 /* fix / list actions */
 $('#list').onclick=async e=>{
-  const v=e.target.closest('[data-view]');if(v){if(v.dataset.view)openView(v.dataset.view,'v' in v.dataset);return}
+  const v=e.target.closest('[data-view]');if(v){if(v.dataset.view){vwAt={id:v.closest('.card').dataset.id,p:v.dataset.p};openView(v.dataset.view,'v' in v.dataset)}return}
   const b=e.target.closest('[data-act]');if(!b)return;
   if(b.dataset.act==='info'){const c=b.closest('.card'),id=c.dataset.id,on=!infoOpen.has(id);if(on)infoOpen.add(id);else infoOpen.delete(id);c.querySelector('.inf').hidden=!on;b.setAttribute('aria-expanded',on);return}
   if(!canEdit())return;
   const d=defects.find(x=>x.id===b.closest('.card').dataset.id);if(!d)return;
   if(b.dataset.act==='edit')openEditor(d);
   else if(b.dataset.act==='photo'||b.dataset.act==='video')openAdd(d.id,b.dataset.act==='video');
+  else if(b.dataset.act==='rmaudio'){if(d.audio)confirmDel('למחוק את ההקלטה?','המחיקה היא לצמיתות.',()=>delMedia(d.id,{audio:null},d.audio.p))}
   else if(b.dataset.act==='fix'){fixId=d.id;$('#fxDate').value=today();$('#fxBy').value='';$('#fxNote').value='';$('#fxErr').textContent='';$('#fx').showModal()}
   else if(b.dataset.act==='unfix'){b.disabled=true;try{await api.updateDoc('defects/'+d.id,{done:false,fixedOn:'',fixedBy:'',fixNote:'',updatedAt:Date.now(),updatedBy:me.email.toLowerCase()});toast('הוחזר לרשימת הפתוחות')}catch(err){b.disabled=false;toast('לא נשמר. '+errText(err))}}
 };
@@ -713,7 +795,7 @@ $('#fxSave').onclick=async()=>{
   finally{$('#fxSave').disabled=false}
 };
 $('#vwClose').onclick=()=>$('#vw').close();
-$('#vw').onclick=e=>{if(!/^vw(Close|Vid)$/.test(e.target.id))$('#vw').close()};
+$('#vw').onclick=e=>{if(!e.target.closest('#vwDel,#vwVid,#vwClose'))$('#vw').close()};
 $('#vw').addEventListener('close',()=>{const v=$('#vwVid');v.pause();v.removeAttribute('src');v.load()});
 function openView(u,vid){$('#vwImg').hidden=vid;$('#vwVid').hidden=!vid;$('#vw').setAttribute('aria-label',vid?'סרטון':'תמונה');
   if(vid){$('#vwVid').src=u;$('#vwVid').play().catch(()=>{})}else $('#vwImg').src=u;$('#vw').showModal()}
@@ -723,7 +805,7 @@ $('#rnBtn').onclick=()=>{$('#rnName').value=aptName(cur);$('#rnErr').textContent
 $('#rnCancel').onclick=()=>$('#rn').close();
 $('#rnSave').onclick=async()=>{
   const name=$('#rnName').value.trim().slice(0,40);
-  try{if(name&&name!=='דירה '+cur)await api.setDoc('apts/'+cur,{name});else await api.deleteDoc('apts/'+cur);$('#rn').close()}
+  try{if(name&&name!=='דירה '+cur)await api.mergeDoc('apts/'+cur,{name});else if(areas[cur])await api.mergeDoc('apts/'+cur,{name:'דירה '+cur});else await api.deleteDoc('apts/'+cur);$('#rn').close()}
   catch(e){$('#rnErr').textContent='לא נשמר. '+errText(e)}
 };
 
