@@ -19,6 +19,7 @@
 
 ## נתונים
 - `members/{email}`: `{role, addedBy, addedAt}`
+- מקום 1 הוא "בניין" (אין דירה 1), ודירות 2 עד 10 לפי המספר.
 - `apts/{1..10}`: `{name, areas:[...]}`. `areas` קיים רק אחרי שערכו את רשימת האזורים של הדירה
 - `defects/{id}`: `{apt, text, loc, photos:[{p,u}], audio:{p,u,t}|null, createdAt, createdBy, updatedAt, updatedBy, done, fixedOn, fixedBy, fixNote}`
 - קבצים ב-Storage תחת `media/`. תמונות מוקטנות ל-1600 פיקסלים JPEG לפני העלאה.
