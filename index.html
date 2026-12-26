@@ -150,6 +150,7 @@ h4{margin:6px 0 4px;font-size:17px}
 .mrow .me{overflow-wrap:anywhere;font-size:15px}.mrow select{width:auto;padding:8px;font-size:15px}
 .mrow .pmb{grid-column:1/-1;height:auto;padding:8px 12px;text-align:start;white-space:normal;line-height:1.4}
 #pmList{display:grid;gap:6px}#pmList label,#pmAllL{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;font-size:16px}#pmList select,#pmAll{width:auto;min-width:120px;padding:8px;font-size:15px}#pmAllL{padding-bottom:10px;border-bottom:1px solid var(--line);font-weight:700}
+#lgPaste summary{cursor:pointer;padding:10px 0}#lgPaste .btn{width:100%;margin-top:12px}#lgPaste .f{margin-top:10px}
 .madd{display:grid;gap:10px}
 .ver{text-align:center;color:var(--mut);font-size:13px;margin:28px 0 0}
 body.ro .edonly{display:none!important}
@@ -168,16 +169,22 @@ body.ro .edonly{display:none!important}
     <label class="f">כתובת מייל<input type="email" id="lgEmail" autocomplete="email" inputmode="email" placeholder="name@example.com"></label>
     <button class="btn pri big" id="lgSend">שלח לי קישור כניסה</button>
     <p class="small" id="lgMsg" role="status"></p>
+    <details id="lgPaste"><summary>הקישור מהמייל לא עובד?</summary>
+      <p class="small">העתק את הקישור מהמייל (לחיצה ארוכה עליו), או את הכתובת של דף השגיאה שנפתח, והדבק כאן.</p>
+      <label class="f">הקישור<input type="url" id="lgLink" dir="ltr" autocomplete="off"></label>
+      <button class="btn big" id="lgUse">כניסה עם הקישור</button>
+    </details>
   </div>
 </section>
 
 <section id="finish" class="center" hidden>
   <div class="box">
     <h1>כמעט סיימנו</h1>
-    <p class="sub2">פתחת את קישור הכניסה במכשיר אחר. כדי להשלים, כתוב שוב את כתובת המייל שאליה נשלח הקישור.</p>
+    <p class="sub2" id="fnTx">פתחת את קישור הכניסה במכשיר אחר. כדי להשלים, כתוב שוב את כתובת המייל שאליה נשלח הקישור.</p>
     <label class="f">כתובת מייל<input type="email" id="fnEmail" autocomplete="email" inputmode="email"></label>
     <button class="btn pri big" id="fnGo">כניסה</button>
-    <p class="err" id="fnErr"></p>
+    <p class="err" id="fnErr" role="alert"></p>
+    <button class="btn big" id="fnNew">שלח לי קישור חדש</button>
   </div>
 </section>
 
@@ -367,7 +374,7 @@ body.ro .edonly{display:none!important}
 <div id="toast" role="status" hidden></div>
 <script>
 /* ===== הגדרות: למלא לפני העלאה ===== */
-const VERSION='1.012';
+const VERSION='1.013';
 // המנהל הראשי מוגדר רק בקבצי ה-rules ב-Firebase, כדי שהמייל לא יופיע בקובץ הציבורי.
 // מ-Firebase Console > Project settings > Your apps > Web app > SDK setup and configuration
 const FIREBASE_CONFIG={
@@ -434,6 +441,14 @@ const PLACES=Array.from({length:10},(_,i)=>i+1),places=v=>Array.isArray(v)?PLACE
 const canEdit=(n=cur)=>role==='owner'||role==='editor'||role==='custom'&&acc.edit.includes(n);
 const canSee=n=>role!=='custom'||acc.edit.includes(n)||acc.view.includes(n);
 const errText=e=>{const c=e?.code||'';if(/permission|unauthorized/.test(c))return'אין לך הרשאה לפעולה הזו.';if(/network|unavailable|retry-limit/.test(c))return'אין חיבור לאינטרנט.';return e?.message||c};
+// Sign-in errors in plain Hebrew; the code stays at the end so a screenshot is enough to tell what happened.
+const signErr=e=>{const c=String(e?.code||'').replace('auth/','');
+  const t=/invalid-action-code|expired-action-code/.test(c)?'הקישור כבר נוצל, הוחלף בקישור חדש יותר או שפג תוקפו. אפשר לבקש קישור חדש.':
+    /invalid-email|missing-email/.test(c)?'המייל שנכתב לא זהה למייל שאליו נשלח הקישור.':
+    /quota-exceeded|too-many-requests/.test(c)?'נשלחו יותר מדי מיילים או ניסיונות. כדאי לנסות שוב מאוחר יותר.':
+    /user-disabled/.test(c)?'המשתמש הזה נחסם.':/network/.test(c)?'אין חיבור לאינטרנט.':
+    /operation-not-allowed|unauthorized-continue-uri/.test(c)?'הכניסה עם קישור למייל לא מופעלת ב-Firebase.':'משהו השתבש. '+(e?.message||'');
+  return t+(c?` (${c})`:'')};
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const appUrl=()=>location.origin+location.pathname;
 try{cur=Math.min(N,Math.max(1,+localStorage.getItem('sb_apt')||1))}catch(e){}
@@ -454,15 +469,32 @@ $('#lgSend').onclick=async()=>{
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){$('#lgMsg').textContent='כתוב כתובת מייל תקינה.';return}
   $('#lgSend').disabled=true;
   try{await api.sendLink(email,appUrl());try{localStorage.setItem('sb_email',email)}catch(e){}
-    $('#lgMsg').textContent=`שלחתי קישור כניסה ל-${email}. פתח אותו מהטלפון הזה כדי להיכנס. אם הוא לא הגיע, כדאי לבדוק בתיקיית הספאם.`}
-  catch(e){$('#lgMsg').textContent='לא הצלחתי לשלוח את הקישור. '+errText(e)}
+    $('#lgMsg').textContent=`שלחתי קישור כניסה ל-${email}. פתח אותו מהטלפון הזה כדי להיכנס. כל קישור עובד פעם אחת, ורק האחרון שנשלח תקף. אם הוא לא הגיע, כדאי לבדוק בתיקיית הספאם.`}
+  catch(e){$('#lgMsg').textContent='לא הצלחתי לשלוח את הקישור. '+signErr(e)}
   finally{$('#lgSend').disabled=false}
 };
+// Some mail systems damage the link (& becomes &amp;, or it gets wrapped), and Firebase's page then says
+// "The selected page mode is invalid". The one-time code is enough to rebuild a good link.
+const fixLink=t=>{const m=/oobCode(?:=|%3D|%253D)([\w-]+)/i.exec(t);return m?`${appUrl()}?apiKey=${encodeURIComponent(FIREBASE_CONFIG.apiKey)}&mode=signIn&oobCode=${m[1]}`:''};
+let pasted='';
+$('#lgUse').onclick=async()=>{
+  const href=fixLink($('#lgLink').value);let email=$('#lgEmail').value.trim().toLowerCase();
+  if(!email)try{email=localStorage.getItem('sb_email')||''}catch(e){}
+  if(!href){$('#lgMsg').textContent='זה לא קישור כניסה מלא. צריך להעתיק את כל הקישור מהמייל האחרון.';return}
+  if(!email){$('#lgMsg').textContent='כתוב למעלה את כתובת המייל שאליה נשלח הקישור.';return}
+  $('#lgMsg').textContent='';$('#lgUse').disabled=true;pasted=href;await finishLink(email);$('#lgUse').disabled=false;
+};
 async function finishLink(email){
-  try{await api.finishLink(email,location.href);try{localStorage.removeItem('sb_email')}catch(e){}history.replaceState(null,'',appUrl())}
-  catch(e){show('finish');$('#fnErr').textContent='הקישור לא תקין או שפג תוקפו. אפשר לבקש קישור חדש. '+errText(e)}
+  $('#fnGo').disabled=true;$('#fnErr').textContent=''; // a second tap would use the link twice and fail
+  try{await api.finishLink(email,pasted||location.href);try{localStorage.removeItem('sb_email')}catch(e){}history.replaceState(null,'',appUrl())}
+  catch(e){
+    const bad=/action-code/.test(e?.code||'');
+    $('#fnTx').textContent=bad?'הכניסה עם הקישור הזה לא הצליחה.':'כדי להשלים את הכניסה, כתוב את כתובת המייל שאליה נשלח הקישור.';
+    $('#fnEmail').value=email;show('finish');$('#fnErr').textContent=signErr(e)}
+  finally{$('#fnGo').disabled=false}
 }
 $('#fnGo').onclick=()=>{const e=$('#fnEmail').value.trim().toLowerCase();if(e)finishLink(e)};
+$('#fnNew').onclick=()=>{pasted='';$('#lgLink').value='';history.replaceState(null,'',appUrl());$('#lgEmail').value=$('#fnEmail').value.trim();$('#lgMsg').textContent='';show('login')};
 $('#naOut').onclick=$('#outBtn').onclick=async()=>{await api.signOut().catch(()=>{});location.replace(appUrl())};
 $('#naRetry').onclick=()=>location.reload();
 
