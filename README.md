@@ -21,10 +21,11 @@
 ## נתונים
 - `members/{email}`: `{role, addedBy, addedAt}`, וב-`role: custom` גם `edit:[...]` ו-`view:[...]` עם מספרי המקומות
 - מקום 1 הוא "בניין" (אין דירה 1), ודירות 2 עד 10 לפי המספר.
-- `apts/{1..10}`: `{name, areas:[...]}`. `areas` קיים רק אחרי שערכו את רשימת האזורים של הדירה
-- `defects/{id}`: `{apt, text, loc, photos:[{p,u}], audio:{p,u,t}|null, createdAt, createdBy, updatedAt, updatedBy, done, fixedOn, fixedBy, fixNote}`
+- `apts/{1..10}`: `{name, areas:[...], resps:[...]}`. `areas` קיים רק אחרי שערכו את רשימת האזורים של הדירה
+- `defects/{id}`: `{apt, text, loc, resp, photos:[{p,u}], audio:{p,u,t}|null, createdAt, createdBy, updatedAt, updatedBy, done, fixedOn, fixedBy, fixNote}`
 - קבצים ב-Storage תחת `media/`. תמונות מוקטנות ל-1600 פיקסלים JPEG לפני העלאה.
 - סרטונים נשמרים גם הם במערך `photos`, ומזוהים לפי סיומת הקובץ (mp4, webm, mov ועוד). צילום באפליקציה: עד 2 דקות ב-720p. סרטון מהגלריה מוקטן בטלפון ל-720p לפני ההעלאה (ספריית Mediabunny, נטענת מ-jsDelivr רק כשצריך). אם אי אפשר להקטין אותו, המקור עולה עד 100 מגה. חוקי ה-Storage צריכים לאפשר `video/*` בגודל הזה.
+- "באחריות" (`resp`): הרשימה של כל מקום היא `resps`. אם אין, ברירת המחדל (`RESPS`) ועוד כל שם שמופיע בתקלות. בעריכת הרשימה אפשר לשמור לכל המקומות יחד.
 - רשימת האזורים בכל דירה: `areas` של הדירה. אם אין, רשימת ברירת המחדל (`LOCS`) ועוד האזורים שמופיעים בתקלות של אותה דירה.
 
 ## הקמה

@@ -89,6 +89,8 @@ dialog::backdrop{background:rgba(5,15,20,.55)}
 }
 .row{display:flex;gap:8px;align-items:center}.row>select,.row>input{flex:1}
 .row .ic{flex:none;border:1px solid var(--line)}
+.loc{margin-inline-end:6px}.loc.rs{background:none;box-shadow:inset 0 0 0 1px var(--line)}
+#arAllL{display:flex;align-items:center;gap:10px;font-size:16px;min-height:44px}#arAllL[hidden]{display:none}#arAll{width:22px;height:22px;flex:none}
 .f2{display:grid;gap:4px}#arImp{margin-top:4px}#arImp .btn{flex:1;padding:0 8px}
 .ic.red{color:#d33a2c}
 #arList{display:grid;gap:8px}
@@ -229,6 +231,9 @@ body.ro .edonly{display:none!important}
     <div class="f2"><label class="f" for="loc">אזור (לא חובה)</label>
       <div class="row"><select id="loc"></select><button type="button" class="ic" id="arBtn" aria-label="עריכת רשימת האזורים" title="עריכת רשימת האזורים"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button></div></div>
     <label class="f" id="locNewBox" hidden>שם האזור החדש<input type="text" id="locNew" maxlength="80" autocomplete="off" placeholder="למשל: חדר ארונות"></label>
+    <div class="f2"><label class="f" for="resp">באחריות (לא חובה)</label>
+      <div class="row"><select id="resp"></select><button type="button" class="ic" id="rsBtn" aria-label="עריכת רשימת האחראים" title="עריכת רשימת האחראים"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button></div></div>
+    <label class="f" id="respNewBox" hidden>אחראי חדש<input type="text" id="respNew" maxlength="80" autocomplete="off" placeholder="למשל: צבעי"></label>
     <div class="media">
       <button type="button" class="mb" id="camBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>צלם תמונה</button>
       <button type="button" class="mb" id="vidBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="M15 11l6-3.5v9L15 13z"/></svg>צלם וידאו</button>
@@ -268,6 +273,7 @@ body.ro .edonly{display:none!important}
     <h3 id="rnTitle">שינוי שם</h3>
     <label class="f">שם חדש<input type="text" id="rnName" autocomplete="off"></label>
     <button type="button" class="btn" id="rnAreas">עריכת רשימת האזורים</button>
+    <button type="button" class="btn" id="rnResps">עריכת רשימת האחראים</button>
     <p class="err" id="rnErr"></p>
     <div class="foot"><button type="button" class="btn" id="rnCancel">ביטול</button><button type="button" class="btn pri" id="rnSave">שמור</button></div>
   </form>
@@ -276,13 +282,14 @@ body.ro .edonly{display:none!important}
 <dialog id="ar" class="sheet" aria-labelledby="arTitle">
   <form class="dlg" method="dialog">
     <h3 id="arTitle" tabindex="-1" autofocus></h3>
-    <p class="small">שינוי שם מעדכן גם את התקלות הקיימות. תקלות באזור שהוסר נשארות כמו שהן.</p>
+    <p class="small" id="arHelp"></p>
+    <label id="arAllL" hidden><input type="checkbox" id="arAll">שמירה לכל הדירות ולבניין</label>
     <div class="f2"><label class="f" for="arFrom">ייבוא רשימה ממקום אחר</label>
       <div class="row"><select id="arFrom"></select></div>
       <div class="row" id="arImp" hidden><button type="button" class="btn" id="arMerge">הוסף לרשימה</button><button type="button" class="btn" id="arSwap">החלף את הרשימה</button></div></div>
     <p class="small" id="arMsg" role="status"></p>
     <div id="arList"></div>
-    <div class="row"><input type="text" id="arNew" maxlength="80" autocomplete="off" placeholder="אזור חדש" aria-label="אזור חדש"><button type="button" class="btn" id="arAdd">הוסף</button></div>
+    <div class="row"><input type="text" id="arNew" maxlength="80" autocomplete="off"><button type="button" class="btn" id="arAdd">הוסף</button></div>
     <p class="err" id="arErr" role="status"></p>
     <div class="foot"><button type="button" class="btn" id="arCancel">ביטול</button><button type="button" class="btn pri" id="arSave">שמור רשימה</button></div>
   </form>
@@ -359,7 +366,7 @@ body.ro .edonly{display:none!important}
 <div id="toast" role="status" hidden></div>
 <script>
 /* ===== הגדרות: למלא לפני העלאה ===== */
-const VERSION='1.009';
+const VERSION='1.010';
 // המנהל הראשי מוגדר רק בקבצי ה-rules ב-Firebase, כדי שהמייל לא יופיע בקובץ הציבורי.
 // מ-Firebase Console > Project settings > Your apps > Web app > SDK setup and configuration
 const FIREBASE_CONFIG={
@@ -406,9 +413,10 @@ const api={
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const N=10,LOCS=['מטבח','סלון','חדר שינה','חדר רחצה','שירותים','מרפסת','ממ"ד','מסדרון','חלונות','דלת כניסה','חדר ילדים','מחסן','חניה'];
+const N=10,LOCS=['מטבח','סלון','חדר שינה','חדר רחצה','שירותים','מרפסת','ממ"ד','מסדרון','חלונות','דלת כניסה','חדר ילדים','מחסן','חניה'],
+  RESPS=['חשמלאי','אינסטלטור','מזגנים','חימום תת-רצפתי','קבלני-גמר','אלומיניום','זעאתרה'];
 const ROLES={owner:'מנהל',editor:'עורך',viewer:'צופה',custom:'לפי דירה'};
-let me=null,role=null,apts={},areas={},defects=[],members=[],cur=1,filter='open',draft=null,busy=0,fixId=null,delId=null,loaded=false,synced=false;
+let me=null,role=null,apts={},areas={},resps={},defects=[],members=[],cur=1,filter='open',draft=null,busy=0,fixId=null,delId=null,loaded=false,synced=false;
 let locF='*'; // area filter: '*' = all, '' = defects with no area
 let unsub=[];
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -484,13 +492,13 @@ async function onUser(user){
 function startData(){
   const t=setTimeout(()=>status('הנתונים עוד לא נטענו. בודק חיבור…'),10000);
   const mine=role==='custom'?PLACES.filter(canSee):null; // the rules refuse whole-collection reads for 'custom', so listen place by place
-  const gotApt=(id,v)=>{delete apts[id];delete areas[id];if(v?.name)apts[id]=String(v.name);if(Array.isArray(v?.areas))areas[id]=v.areas.map(String).filter(Boolean)};
-  apts={};areas={};
+  const gotApt=(id,v)=>{delete apts[id];delete areas[id];delete resps[id];if(Array.isArray(v?.resps))resps[id]=v.resps.map(String).filter(Boolean);if(v?.name)apts[id]=String(v.name);if(Array.isArray(v?.areas))areas[id]=v.areas.map(String).filter(Boolean)};
+  apts={};areas={};resps={};
   if(mine)mine.forEach(n=>unsub.push(api.listenDoc('apts/'+n,v=>{gotApt(n,v);renderAll()},()=>{})));
-  else unsub.push(api.listen('apts',docs=>{apts={};areas={};docs.forEach(d=>gotApt(d.id,d.data));renderAll()},()=>{}));
+  else unsub.push(api.listen('apts',docs=>{apts={};areas={};resps={};docs.forEach(d=>gotApt(d.id,d.data));renderAll()},()=>{}));
   const gotDefects=docs=>{
     clearTimeout(t);status('');
-    defects=docs.map(({id,data:v})=>({id,apt:+v.apt,text:String(v.text||''),loc:String(v.loc||''),
+    defects=docs.map(({id,data:v})=>({id,apt:+v.apt,text:String(v.text||''),loc:String(v.loc||''),resp:String(v.resp||''),
       photos:Array.isArray(v.photos)?v.photos.filter(p=>p&&p.u).map(p=>({p:String(p.p||''),u:String(p.u)})):[],
       audio:v.audio&&v.audio.u?{p:String(v.audio.p||''),u:String(v.audio.u),t:String(v.audio.t||'')}:null,
       createdAt:+v.createdAt||0,createdBy:String(v.createdBy||''),importedFrom:String(v.importedFrom||''),done:!!v.done,fixedOn:String(v.fixedOn||''),fixedBy:String(v.fixedBy||''),fixNote:String(v.fixNote||'')}));
@@ -522,7 +530,7 @@ function card(d){
   const body=d.text?`<p class="tx">${esc(d.text)}</p>`:(d.audio||ph?'':'<p class="tx mut">ללא תיאור</p>');
   const inf=infoOpen.has(d.id),up=ups.get(d.id);
   return `<article class="card${d.done?' done':''}" data-id="${esc(d.id)}">
-    <div>${d.loc?`<span class="loc">${esc(d.loc)}</span>`:''}
+    <div>${d.loc?`<span class="loc">${esc(d.loc)}</span>`:''}${d.resp?`<span class="loc rs">באחריות: ${esc(d.resp)}</span>`:''}
     ${body}${ph?`<div class="phs">${ph}</div>`:''}${d.audio?`<div class="aurow"><audio controls preload="metadata" src="${esc(safeUrl(d.audio.u))}"></audio><button class="ic red edonly" data-act="rmaudio" aria-label="מחיקת ההקלטה" title="מחיקת ההקלטה">${IC.del}</button></div>`:''}
     ${d.done?`<p class="fx">תוקן ב-${esc(fmtDay(d.fixedOn))}${d.fixedBy?' על ידי '+esc(d.fixedBy):''}${d.fixNote?' · '+esc(d.fixNote):''}</p>`:''}
     <p class="inf"${inf?'':' hidden'}>נוסף ב-${esc(fmtTs(d.createdAt))}${d.createdBy?' על ידי '+esc(d.createdBy.split('@')[0]):''}</p>
@@ -560,6 +568,15 @@ function renderLists(){
 const NEW='__new__';
 // An apartment uses the default areas, plus any its defects mention, until its list is edited.
 const areasOf=n=>areas[n]||[...new Set([...LOCS,...defects.filter(d=>d.apt===n).map(d=>d.loc).filter(Boolean)])];
+// Who is responsible: the default list plus any name in use, until a list is saved for the place.
+const respOf=n=>resps[n]||[...new Set([...RESPS,...defects.map(d=>d.resp).filter(Boolean)])];
+function fillResps(v,apt){
+  const all=[...new Set([...respOf(apt),...(v?[v]:[])])];
+  $('#resp').innerHTML='<option value="">לא נקבע</option>'+all.map(l=>`<option value="${esc(l)}">${esc(l)}</option>`).join('')+`<option value="${NEW}">+ הוסף אחראי חדש…</option>`;
+  $('#resp').value=v;$('#respNew').value='';$('#respNewBox').hidden=true;
+}
+$('#resp').onchange=()=>{const n=$('#resp').value===NEW;$('#respNewBox').hidden=!n;if(n)$('#respNew').focus()};
+$('#respNew').onkeydown=e=>{if(e.key==='Enter')e.preventDefault()};
 function fillLocs(v,apt){ // built when the editor opens, so a live update never resets the choice
   const all=[...new Set([...areasOf(apt),...(v?[v]:[])])];
   $('#loc').innerHTML='<option value="">ללא אזור</option>'+all.map(l=>`<option value="${esc(l)}">${esc(l)}</option>`).join('')+`<option value="${NEW}">+ הוסף אזור חדש…</option>`;
@@ -580,7 +597,7 @@ function openEditor(d){
   if(!canEdit())return;
   draft={id:d?.id||null,apt:d?.apt||cur,photos:(d?.photos||[]).map(p=>({...p})),audio:d?.audio?{...d.audio}:null,added:[],had:new Set((d?.photos||[]).map(p=>p.p)),hadAu:d?.audio?.p||''};
   $('#edTitle').textContent=draft.id?'עריכת תקלה':'תקלה חדשה · '+aptName(draft.apt);
-  $('#tx').value=d?.text||'';fillLocs(d?d.loc:locF==='*'?'':locF,draft.apt);$('#edErr').textContent='';$('#recMsg').textContent='';$('#dicPart').textContent='';
+  $('#tx').value=d?.text||'';fillLocs(d?d.loc:locF==='*'?'':locF,draft.apt);fillResps(d?.resp||'',draft.apt);$('#edErr').textContent='';$('#recMsg').textContent='';$('#dicPart').textContent='';
   $('#delBtn').hidden=!draft.id;renderDraft();
   if(!$('#ed').open)$('#ed').showModal();
 }
@@ -778,19 +795,22 @@ $('#save').onclick=async()=>{
   }
   const text=$('#tx').value.trim().slice(0,4000),isNew=$('#loc').value===NEW,loc=(isNew?$('#locNew').value:$('#loc').value).trim().slice(0,80);
   if(isNew&&!loc){$('#edErr').textContent='כתוב שם לאזור החדש.';$('#locNew').focus();return}
+  const newR=$('#resp').value===NEW,resp=(newR?$('#respNew').value:$('#resp').value).trim().slice(0,80);
+  if(newR&&!resp){$('#edErr').textContent='כתוב מי האחראי החדש.';$('#respNew').focus();return}
   if(!text&&!draft.photos.length&&!draft.audio){$('#edErr').textContent='כתוב מה הבעיה, צלם תמונה או הקלט הודעה.';return}
   const old=d.id?defects.find(x=>x.id===d.id):null;
   // keep anything added from the card, or by someone else, while this form was open
   // and leave out anything removed meanwhile
   if(old){d.photos=d.photos.filter(p=>!d.had.has(p.p)||old.photos.some(x=>x.p===p.p));if(d.audio&&d.audio.p===d.hadAu&&!old.audio)d.audio=null}
   if(old)old.photos.forEach(p=>{if(!d.had.has(p.p)&&!d.photos.some(x=>x.p===p.p))d.photos.push(p)});
-  const data={apt:d.apt,text,loc,photos:d.photos,audio:d.audio||null,updatedAt:Date.now(),updatedBy:me.email.toLowerCase()};
+  const data={apt:d.apt,text,loc,resp,photos:d.photos,audio:d.audio||null,updatedAt:Date.now(),updatedBy:me.email.toLowerCase()};
   $('#save').disabled=true;
   try{
     if(d.id)await api.updateDoc('defects/'+d.id,data);
     else{await api.addDoc('defects',{...data,createdAt:Date.now(),createdBy:me.email.toLowerCase(),done:false,fixedOn:'',fixedBy:'',fixNote:''});if(filter==='done')filter='open'}
     if(old){const keep=new Set([...d.photos.map(p=>p.p),d.audio?.p]);[...old.photos.map(p=>p.p),old.audio?.p].filter(p=>p&&!keep.has(p)).forEach(p=>api.remove(p).catch(()=>{}))}
     if(isNew&&areas[d.apt]&&!areas[d.apt].includes(loc))saveAreas(d.apt,[...areas[d.apt],loc]).catch(()=>{});
+    if(newR)PLACES.filter(k=>canEdit(k)&&resps[k]&&!resps[k].includes(resp)).forEach(k=>saveResps(k,[...resps[k],resp]).catch(()=>{}));
     if(locF!=='*'&&locF!==loc)locF='*'; // never hide what was just saved
     closeEditor(true);renderAll();toast('התקלה נשמרה');
   }catch(e){$('#edErr').textContent='השמירה נכשלה. '+errText(e)}
@@ -819,27 +839,37 @@ $('#vwDel').onclick=()=>{
   confirmDel(isVid(p)?'למחוק את הסרטון?':'למחוק את התמונה?','המחיקה היא לצמיתות.',()=>delMedia(at.id,{photos:api.without({p:p.p,u:p.u})},p.p));
 };
 
-/* areas of one apartment */
-let arApt=1,arRows=[]; // rows: {was,name}
+/* editable lists of one place: areas, and who is responsible */
+const KIND={
+  area:{f:'loc',of:areasOf,title:n=>'אזורים ב'+aptName(n),many:'אזורים',one:'אזור חדש',help:'שינוי שם מעדכן גם את התקלות הקיימות. תקלות באזור שהוסר נשארות כמו שהן.',none:'יש אזור בלי שם. כתוב שם או הסר אותו.',saved:'רשימת האזורים נשמרה'},
+  resp:{f:'resp',of:respOf,title:n=>'אחראים ב'+aptName(n),many:'אחראים',one:'אחראי חדש',help:'שינוי שם מעדכן גם את התקלות הקיימות. תקלות של אחראי שהוסר נשארות כמו שהן.',none:'יש אחראי בלי שם. כתוב שם או הסר אותו.',saved:'רשימת האחראים נשמרה'}};
+let K=KIND.area,arApt=1,arRows=[]; // rows: {was,name}
 const saveAreas=(n,list)=>api.mergeDoc('apts/'+n,{name:aptName(n),areas:list});
-function openAreas(n){arApt=n;arRows=areasOf(n).map(a=>({was:a,name:a}));$('#arTitle').textContent='אזורים ב'+aptName(n);$('#arErr').textContent='';$('#arNew').value='';$('#arMsg').textContent='';$('#arImp').hidden=true;
-  $('#arFrom').innerHTML='<option value="">בחר מקום…</option>'+Array.from({length:N},(_,i)=>i+1).filter(k=>k!==n&&canSee(k)).map(k=>`<option value="${k}">${esc(aptName(k))} (${areasOf(k).length} אזורים)</option>`).join('');
+const saveResps=(n,list)=>api.mergeDoc('apts/'+n,{name:aptName(n),resps:list});
+function openAreas(n,kind=KIND.area){K=kind;arApt=n;const rs=K===KIND.resp,same=JSON.stringify(respOf(n));
+  $('#arHelp').textContent=K.help;$('#arNew').placeholder=K.one;$('#arNew').setAttribute('aria-label',K.one);
+  // one shared list by default; unticked when the places already differ, so nobody's list is replaced by surprise
+  const ed=PLACES.filter(k=>canEdit(k));$('#arAllL').hidden=!rs||ed.length<2;$('#arAll').checked=rs&&ed.every(k=>JSON.stringify(respOf(k))===same);
+  arRows=K.of(n).map(a=>({was:a,name:a}));$('#arTitle').textContent=K.title(n);$('#arErr').textContent='';$('#arNew').value='';$('#arMsg').textContent='';$('#arImp').hidden=true;
+  $('#arFrom').innerHTML='<option value="">בחר מקום…</option>'+Array.from({length:N},(_,i)=>i+1).filter(k=>k!==n&&canSee(k)).map(k=>`<option value="${k}">${esc(aptName(k))} (${K.of(k).length} ${K.many})</option>`).join('');
   renderAreas();$('#ar').showModal()}
-function renderAreas(){$('#arList').innerHTML=arRows.map((r,i)=>`<div class="row"><input type="text" maxlength="80" autocomplete="off" data-ar="${i}" aria-label="שם אזור" value="${esc(r.name)}"><button type="button" class="ic red" data-arm="${i}" aria-label="הסרת ${esc(r.name)}">${IC.del}</button></div>`).join('')}
+function renderAreas(){$('#arList').innerHTML=arRows.map((r,i)=>`<div class="row"><input type="text" maxlength="80" autocomplete="off" data-ar="${i}" aria-label="שם" value="${esc(r.name)}"><button type="button" class="ic red" data-arm="${i}" aria-label="הסרת ${esc(r.name)}">${IC.del}</button></div>`).join('')}
 function addArea(){const v=$('#arNew').value.trim();if(!v)return true;
   if(arRows.some(r=>r.name.trim()===v)){$('#arErr').textContent=`"${v}" כבר ברשימה.`;return false}
   arRows.push({was:'',name:v});$('#arNew').value='';$('#arErr').textContent='';renderAreas();return true}
 $('#arFrom').onchange=()=>{$('#arImp').hidden=!$('#arFrom').value;$('#arMsg').textContent=''};
 function importAreas(swap){ // changes only the open form; nothing is stored until it is saved
   const k=+$('#arFrom').value;if(!k)return;
-  const src=areasOf(k),at=a=>arRows.find(r=>r.name.trim()===a),added=src.filter(a=>!at(a)).length,gone=swap?arRows.filter(r=>!src.includes(r.name.trim())).length:0;
+  const src=K.of(k),at=a=>arRows.find(r=>r.name.trim()===a),added=src.filter(a=>!at(a)).length,gone=swap?arRows.filter(r=>!src.includes(r.name.trim())).length:0;
   arRows=swap?src.map(a=>at(a)||{was:'',name:a}):[...arRows,...src.filter(a=>!at(a)).map(a=>({was:'',name:a}))];
   renderAreas();$('#arErr').textContent='';$('#arFrom').value='';$('#arImp').hidden=true;
-  $('#arMsg').textContent=added||gone?`נוספו ${added}${swap?`, הוסרו ${gone}`:''}. לחץ "שמור רשימה" כדי לשמור.`:'הרשימה כבר כוללת את כל האזורים האלה.';
+  $('#arMsg').textContent=added||gone?`נוספו ${added}${swap?`, הוסרו ${gone}`:''}. לחץ "שמור רשימה" כדי לשמור.`:'הרשימה כבר כוללת את כל אלה.';
 }
 $('#arMerge').onclick=()=>importAreas(false);
 $('#arSwap').onclick=()=>importAreas(true);
 $('#arBtn').onclick=()=>{if(draft)openAreas(draft.apt)};
+$('#rsBtn').onclick=()=>{if(draft)openAreas(draft.apt,KIND.resp)};
+$('#rnResps').onclick=()=>{$('#rn').close();openAreas(cur,KIND.resp)};
 $('#rnAreas').onclick=()=>{$('#rn').close();openAreas(cur)};
 $('#arCancel').onclick=()=>$('#ar').close();
 $('#arAdd').onclick=()=>{if(addArea())$('#arNew').focus()};
@@ -850,17 +880,18 @@ $('#arList').onclick=e=>{const b=e.target.closest('[data-arm]');if(b){arRows.spl
 $('#arSave').onclick=async()=>{
   if(!addArea())return; // include a name typed but not yet added
   const n=arApt,rows=arRows.map(r=>({was:r.was,name:r.name.trim()})),names=rows.map(r=>r.name);
-  if(names.includes('')){$('#arErr').textContent='יש אזור בלי שם. כתוב שם או הסר אותו.';return}
+  if(names.includes('')){$('#arErr').textContent=K.none;return}
   const dup=names.find((x,i)=>names.indexOf(x)!==i);if(dup){$('#arErr').textContent=`"${dup}" מופיע פעמיים.`;return}
   const ren=new Map(rows.filter(r=>r.was&&r.was!==r.name).map(r=>[r.was,r.name]));
   $('#arSave').disabled=true;
   try{
-    await saveAreas(n,names);areas[n]=names;
-    const todo=defects.filter(d=>d.apt===n&&ren.has(d.loc)).map(d=>api.updateDoc('defects/'+d.id,{loc:ren.get(d.loc),updatedAt:Date.now(),updatedBy:me.email.toLowerCase()}));
+    const rs=K===KIND.resp,f=K.f,to=rs&&$('#arAll').checked?PLACES.filter(k=>canEdit(k)):[n];
+    if(rs){await Promise.all(to.map(k=>saveResps(k,names)));to.forEach(k=>{resps[k]=names})}else{await saveAreas(n,names);areas[n]=names}
+    const todo=defects.filter(d=>to.includes(d.apt)&&ren.has(d[f])).map(d=>api.updateDoc('defects/'+d.id,{[f]:ren.get(d[f]),updatedAt:Date.now(),updatedBy:me.email.toLowerCase()}));
     const bad=(await Promise.allSettled(todo)).filter(r=>r.status==='rejected').length;
-    if(draft&&$('#loc').value!==NEW){const v=$('#loc').value,o=draft.id&&defects.find(d=>d.id===draft.id)?.loc;fillLocs(ren.get(v)||(names.includes(v)||v===o?v:''),n)}
-    $('#ar').close();toast(bad?`הרשימה נשמרה, אבל ${bad} תקלות לא עודכנו.`:'רשימת האזורים נשמרה');
-  }catch(e){$('#arErr').textContent=/permission/.test(e?.code||'')?'חוקי ה-Firestore ב-Firebase לא מאפשרים לשמור את רשימת האזורים.':'לא נשמר. '+errText(e)}
+    if(draft&&$('#'+f).value!==NEW){const v=$('#'+f).value,o=draft.id&&defects.find(d=>d.id===draft.id)?.[f];(rs?fillResps:fillLocs)(ren.get(v)||(names.includes(v)||v===o?v:''),n)}
+    $('#ar').close();toast(bad?`הרשימה נשמרה, אבל ${bad} תקלות לא עודכנו.`:K.saved);
+  }catch(e){$('#arErr').textContent=/permission/.test(e?.code||'')?'חוקי ה-Firestore ב-Firebase לא מאפשרים לשמור את הרשימה.':'לא נשמר. '+errText(e)}
   finally{$('#arSave').disabled=false}
 };
 
@@ -895,7 +926,7 @@ $('#rnBtn').onclick=()=>{$('#rnName').value=aptName(cur);$('#rnErr').textContent
 $('#rnCancel').onclick=()=>$('#rn').close();
 $('#rnSave').onclick=async()=>{
   const name=$('#rnName').value.trim().slice(0,40);
-  try{if(name&&name!==defName(cur))await api.mergeDoc('apts/'+cur,{name});else if(areas[cur])await api.mergeDoc('apts/'+cur,{name:defName(cur)});else await api.deleteDoc('apts/'+cur);$('#rn').close()}
+  try{if(name&&name!==defName(cur))await api.mergeDoc('apts/'+cur,{name});else if(areas[cur]||resps[cur])await api.mergeDoc('apts/'+cur,{name:defName(cur)});else await api.deleteDoc('apts/'+cur);$('#rn').close()}
   catch(e){$('#rnErr').textContent='לא נשמר. '+errText(e)}
 };
 
@@ -991,7 +1022,7 @@ $('#add').onclick=()=>openEditor(null);
 $('#copyBtn').onclick=()=>{
   const open=defects.filter(d=>d.apt===cur&&!d.done&&inArea(d)).sort((a,b)=>a.createdAt-b.createdAt);
   const lines=open.map((d,i)=>{const v=d.photos.filter(isVid).length,p=d.photos.length-v;
-    return `${i+1}. ${d.loc?'['+d.loc+'] ':''}${d.text||(d.audio?'(הודעה קולית)':p?'(תמונה)':'(סרטון)')}${p?` · ${p} תמונות`:''}${v?` · ${v} סרטונים`:''}`});
+    return `${i+1}. ${d.loc?'['+d.loc+'] ':''}${d.text||(d.audio?'(הודעה קולית)':p?'(תמונה)':'(סרטון)')}${d.resp?' · באחריות: '+d.resp:''}${p?` · ${p} תמונות`:''}${v?` · ${v} סרטונים`:''}`});
   const txt=`${aptName(cur)}${locF==='*'?'':' · '+(locF||'ללא אזור')} · תקלות פתוחות (${open.length})\n${lines.join('\n')||'אין תקלות פתוחות'}`;
   navigator.clipboard?.writeText(txt).then(()=>toast('הרשימה הועתקה'),()=>toast('ההעתקה לא הצליחה'))??toast('ההעתקה לא זמינה כאן');
 };
