@@ -146,6 +146,8 @@ h4{margin:6px 0 4px;font-size:17px}
 .mlist{display:grid;gap:8px;margin-bottom:12px}
 .mrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .mrow .me{overflow-wrap:anywhere;font-size:15px}.mrow select{width:auto;padding:8px;font-size:15px}
+.mrow .pmb{grid-column:1/-1;height:auto;padding:8px 12px;text-align:start;white-space:normal;line-height:1.4}
+#pmList{display:grid;gap:6px}#pmList label,#pmAllL{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;font-size:16px}#pmList select,#pmAll{width:auto;min-width:120px;padding:8px;font-size:15px}#pmAllL{padding-bottom:10px;border-bottom:1px solid var(--line);font-weight:700}
 .madd{display:grid;gap:10px}
 .ver{text-align:center;color:var(--mut);font-size:13px;margin:28px 0 0}
 body.ro .edonly{display:none!important}
@@ -303,7 +305,7 @@ body.ro .edonly{display:none!important}
       <div id="mList" class="mlist"></div>
       <div class="madd">
         <label class="f">הוספת משתמש לפי מייל<input type="email" id="mEmail" inputmode="email" autocomplete="off" placeholder="name@example.com"></label>
-        <label class="f">הרשאה<select id="mRole"><option value="editor">עורך: מוסיף ומעדכן תקלות</option><option value="viewer">צופה: רואה בלבד</option><option value="owner">מנהל: גם מנהל משתמשים</option></select></label>
+        <label class="f">הרשאה<select id="mRole"><option value="editor">עורך: מוסיף ומעדכן תקלות</option><option value="viewer">צופה: רואה בלבד</option><option value="custom">לפי דירה: בחירה לכל דירה ולבניין</option><option value="owner">מנהל: גם מנהל משתמשים</option></select></label>
         <button type="button" class="btn pri" id="mAdd">הוסף</button>
         <p class="small">אחרי ההוספה שלח להם את כתובת האפליקציה. הם נכנסים עם Google או עם קישור למייל הזה.</p>
         <button type="button" class="btn" id="mCopy">העתק את כתובת האפליקציה</button>
@@ -326,6 +328,18 @@ body.ro .edonly{display:none!important}
   </div>
 </dialog>
 
+<dialog id="pm" class="sheet" aria-labelledby="pmTitle">
+  <form class="dlg" method="dialog">
+    <h3 id="pmTitle">הרשאות לפי דירה</h3>
+    <p class="small" id="pmWho"></p>
+    <label id="pmAllL">קביעה לכולם<select id="pmAll"><option value="">בחר…</option><option value="edit">עורך</option><option value="view">צופה</option><option value="none">ללא גישה</option></select></label>
+    <div id="pmList"></div>
+    <p class="small">מקום "ללא גישה" לא מוצג למשתמש הזה בכלל. השינוי מופיע אצלו בפתיחה הבאה של האפליקציה.</p>
+    <p class="err" id="pmErr" role="status"></p>
+    <div class="foot"><button type="button" class="btn" id="pmCancel">ביטול</button><button type="button" class="btn pri" id="pmSave">שמור הרשאות</button></div>
+  </form>
+</dialog>
+
 <dialog id="md" class="sheet" aria-labelledby="mdTitle">
   <div class="dlg">
     <h3 id="mdTitle"></h3>
@@ -345,7 +359,7 @@ body.ro .edonly{display:none!important}
 <div id="toast" role="status" hidden></div>
 <script>
 /* ===== הגדרות: למלא לפני העלאה ===== */
-const VERSION='1.008';
+const VERSION='1.009';
 // המנהל הראשי מוגדר רק בקבצי ה-rules ב-Firebase, כדי שהמייל לא יופיע בקובץ הציבורי.
 // מ-Firebase Console > Project settings > Your apps > Web app > SDK setup and configuration
 const FIREBASE_CONFIG={
@@ -361,7 +375,7 @@ const FIREBASE_CONFIG={
 /*FB-START*/
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {getAuth,onAuthStateChanged,sendSignInLinkToEmail,isSignInWithEmailLink,signInWithEmailLink,GoogleAuthProvider,signInWithPopup,signOut} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-import {getFirestore,collection,doc,onSnapshot,addDoc,updateDoc,setDoc,deleteDoc,getDoc,serverTimestamp,arrayUnion,arrayRemove} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import {getFirestore,collection,doc,onSnapshot,addDoc,updateDoc,setDoc,deleteDoc,getDoc,serverTimestamp,arrayUnion,arrayRemove,query,where} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 import {getStorage,ref,uploadBytesResumable,getDownloadURL,deleteObject} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js';
 const fbApp=initializeApp(FIREBASE_CONFIG);
 const auth=getAuth(fbApp),fs=getFirestore(fbApp),st=getStorage(fbApp);
@@ -379,6 +393,8 @@ const api={
   deleteDoc:path=>deleteDoc(doc(fs,path)),
   addDoc:(coll,data)=>addDoc(collection(fs,coll),data),
   listen:(coll,next,err)=>onSnapshot(collection(fs,coll),s=>next(s.docs.map(d=>({id:d.id,data:d.data()}))),err),
+  listenWhere:(coll,k,v,next,err)=>onSnapshot(query(collection(fs,coll),where(k,'==',v)),s=>next(s.docs.map(d=>({id:d.id,data:d.data()}))),err),
+  listenDoc:(path,next,err)=>onSnapshot(doc(fs,path),s=>next(s.exists()?s.data():null),err),
   now:()=>serverTimestamp(),
   union:v=>arrayUnion(v),
   without:v=>arrayRemove(v),
@@ -391,7 +407,7 @@ const api={
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const N=10,LOCS=['מטבח','סלון','חדר שינה','חדר רחצה','שירותים','מרפסת','ממ"ד','מסדרון','חלונות','דלת כניסה','חדר ילדים','מחסן','חניה'];
-const ROLES={owner:'מנהל',editor:'עורך',viewer:'צופה'};
+const ROLES={owner:'מנהל',editor:'עורך',viewer:'צופה',custom:'לפי דירה'};
 let me=null,role=null,apts={},areas={},defects=[],members=[],cur=1,filter='open',draft=null,busy=0,fixId=null,delId=null,loaded=false,synced=false;
 let locF='*'; // area filter: '*' = all, '' = defects with no area
 let unsub=[];
@@ -402,7 +418,11 @@ const fmtTs=t=>t?new Date(t).toLocaleDateString('he-IL'):'';
 const defName=n=>+n===1?'בניין':'דירה '+n;
 const aptName=n=>apts[n]&&apts[n]!=='דירה '+n?apts[n]:defName(n);
 const inHere=()=>cur===1?'בבניין':'בדירה הזו';
-const canEdit=()=>role==='owner'||role==='editor';
+// role 'custom' lists the places (1 = building) this person may edit or only view; the rest are hidden and refused by the rules.
+let acc={edit:[],view:[]};
+const PLACES=Array.from({length:10},(_,i)=>i+1),places=v=>Array.isArray(v)?PLACES.filter(n=>v.includes(n)):[];
+const canEdit=(n=cur)=>role==='owner'||role==='editor'||role==='custom'&&acc.edit.includes(n);
+const canSee=n=>role!=='custom'||acc.edit.includes(n)||acc.view.includes(n);
 const errText=e=>{const c=e?.code||'';if(/permission|unauthorized/.test(c))return'אין לך הרשאה לפעולה הזו.';if(/network|unavailable|retry-limit/.test(c))return'אין חיבור לאינטרנט.';return e?.message||c};
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const appUrl=()=>location.origin+location.pathname;
@@ -441,7 +461,7 @@ $('#naRetry').onclick=()=>location.reload();
 let mainOwner=false;
 async function resolveRole(user){
   const email=(user.email||'').toLowerCase();mainOwner=false;
-  try{const m=await api.getDoc('members/'+email);if(m&&ROLES[m.role])return m.role}catch(e){return null}
+  try{const m=await api.getDoc('members/'+email);if(m&&ROLES[m.role]){acc={edit:places(m.edit),view:places(m.view)};return m.role==='custom'&&!acc.edit.length&&!acc.view.length?null:m.role}}catch(e){return null}
   try{await api.getDoc('apts/1');mainOwner=true;return'owner'}catch(e){return null}
 }
 function stopAll(){unsub.forEach(u=>{try{u()}catch(e){}});unsub=[]}
@@ -455,7 +475,7 @@ async function onUser(user){
   if(!user.email){show('noaccess');$('#naEmail').textContent='(ללא מייל)';return}
   role=await resolveRole(user);
   if(!role){show('noaccess');$('#naEmail').textContent=user.email;return}
-  document.body.classList.toggle('ro',!canEdit());
+  if(!canSee(cur))cur=PLACES.find(canSee);
   $('#uName').textContent=(user.displayName||user.email).split(/[ @]/)[0];
   show('app');renderAll();startData();
 }
@@ -463,22 +483,29 @@ async function onUser(user){
 /* ---------- data ---------- */
 function startData(){
   const t=setTimeout(()=>status('הנתונים עוד לא נטענו. בודק חיבור…'),10000);
-  unsub.push(api.listen('apts',docs=>{apts={};areas={};docs.forEach(d=>{if(d.data?.name)apts[d.id]=String(d.data.name);if(Array.isArray(d.data?.areas))areas[d.id]=d.data.areas.map(String).filter(Boolean)});renderAll()},()=>{}));
-  unsub.push(api.listen('defects',docs=>{
+  const mine=role==='custom'?PLACES.filter(canSee):null; // the rules refuse whole-collection reads for 'custom', so listen place by place
+  const gotApt=(id,v)=>{delete apts[id];delete areas[id];if(v?.name)apts[id]=String(v.name);if(Array.isArray(v?.areas))areas[id]=v.areas.map(String).filter(Boolean)};
+  apts={};areas={};
+  if(mine)mine.forEach(n=>unsub.push(api.listenDoc('apts/'+n,v=>{gotApt(n,v);renderAll()},()=>{})));
+  else unsub.push(api.listen('apts',docs=>{apts={};areas={};docs.forEach(d=>gotApt(d.id,d.data));renderAll()},()=>{}));
+  const gotDefects=docs=>{
     clearTimeout(t);status('');
     defects=docs.map(({id,data:v})=>({id,apt:+v.apt,text:String(v.text||''),loc:String(v.loc||''),
       photos:Array.isArray(v.photos)?v.photos.filter(p=>p&&p.u).map(p=>({p:String(p.p||''),u:String(p.u)})):[],
       audio:v.audio&&v.audio.u?{p:String(v.audio.p||''),u:String(v.audio.u),t:String(v.audio.t||'')}:null,
       createdAt:+v.createdAt||0,createdBy:String(v.createdBy||''),importedFrom:String(v.importedFrom||''),done:!!v.done,fixedOn:String(v.fixedOn||''),fixedBy:String(v.fixedBy||''),fixNote:String(v.fixNote||'')}));
     loaded=true;synced=true;renderAll();
-  },e=>{clearTimeout(t);loaded=true;synced=false;status('הנתונים לא נטענו. '+errText(e));renderAll()}));
-  if(role==='owner')unsub.push(api.listen('members',docs=>{members=docs.map(d=>({email:d.id,role:String(d.data?.role||''),addedBy:String(d.data?.addedBy||'')}));renderMembers()},()=>{}));
+  },noDefects=e=>{clearTimeout(t);loaded=true;synced=false;status('הנתונים לא נטענו. '+errText(e));renderAll()};
+  if(mine){const got={};mine.forEach(n=>unsub.push(api.listenWhere('defects','apt',n,docs=>{got[n]=docs;if(mine.every(k=>got[k]))gotDefects(mine.flatMap(k=>got[k]))},noDefects)))}
+  else unsub.push(api.listen('defects',gotDefects,noDefects));
+  if(role==='owner')unsub.push(api.listen('members',docs=>{members=docs.map(d=>({email:d.id,role:String(d.data?.role||''),edit:places(d.data?.edit),view:places(d.data?.view),addedBy:String(d.data?.addedBy||'')}));renderMembers()},()=>{}));
 }
 const safeUrl=u=>/^https:\/\//.test(u)?u:'';
 
 /* ---------- render ---------- */
 function renderApts(){
-  $('#apts').innerHTML=Array.from({length:N},(_,i)=>{const n=i+1,mine=defects.filter(d=>d.apt===n),open=mine.filter(d=>!d.done).length;
+  const see=PLACES.filter(canSee);$('#apts').style.gridTemplateColumns=see.length<N?see.map(n=>`minmax(0,${n===1?1.45:1}fr)`).join(' '):'';
+  $('#apts').innerHTML=see.map(n=>{const mine=defects.filter(d=>d.apt===n),open=mine.filter(d=>!d.done).length;
     const s=!loaded||!mine.length?'<span></span>':open?`<span class="o">${open}</span>`:'<span>✓</span>';
     const lbl=aptName(n)+(!loaded||!mine.length?'':open?`, ${open} פתוחות`:', הכל תוקן');
     return `<button class="apt${n===cur?' on':''}" data-apt="${n}" aria-pressed="${n===cur}" aria-label="${esc(lbl)}" title="${esc(lbl)}"><b>${n===1?defName(1):n}</b>${s}</button>`}).join('');
@@ -540,7 +567,7 @@ function fillLocs(v,apt){ // built when the editor opens, so a live update never
 }
 $('#loc').onchange=()=>{const n=$('#loc').value===NEW;$('#locNewBox').hidden=!n;if(n)$('#locNew').focus()};
 $('#locNew').onkeydown=e=>{if(e.key==='Enter')e.preventDefault()};
-function renderAll(){renderApts();renderList();renderLists()}
+function renderAll(){document.body.classList.toggle('ro',!canEdit());renderApts();renderList();renderLists()}
 
 /* ---------- editor ---------- */
 function renderDraft(){
@@ -796,7 +823,7 @@ $('#vwDel').onclick=()=>{
 let arApt=1,arRows=[]; // rows: {was,name}
 const saveAreas=(n,list)=>api.mergeDoc('apts/'+n,{name:aptName(n),areas:list});
 function openAreas(n){arApt=n;arRows=areasOf(n).map(a=>({was:a,name:a}));$('#arTitle').textContent='אזורים ב'+aptName(n);$('#arErr').textContent='';$('#arNew').value='';$('#arMsg').textContent='';$('#arImp').hidden=true;
-  $('#arFrom').innerHTML='<option value="">בחר מקום…</option>'+Array.from({length:N},(_,i)=>i+1).filter(k=>k!==n).map(k=>`<option value="${k}">${esc(aptName(k))} (${areasOf(k).length} אזורים)</option>`).join('');
+  $('#arFrom').innerHTML='<option value="">בחר מקום…</option>'+Array.from({length:N},(_,i)=>i+1).filter(k=>k!==n&&canSee(k)).map(k=>`<option value="${k}">${esc(aptName(k))} (${areasOf(k).length} אזורים)</option>`).join('');
   renderAreas();$('#ar').showModal()}
 function renderAreas(){$('#arList').innerHTML=arRows.map((r,i)=>`<div class="row"><input type="text" maxlength="80" autocomplete="off" data-ar="${i}" aria-label="שם אזור" value="${esc(r.name)}"><button type="button" class="ic red" data-arm="${i}" aria-label="הסרת ${esc(r.name)}">${IC.del}</button></div>`).join('')}
 function addArea(){const v=$('#arNew').value.trim();if(!v)return true;
@@ -879,16 +906,44 @@ function renderMembers(){
   if(role!=='owner')return;
   const mine=me.email.toLowerCase();
   const rows=[...(mainOwner?[{email:mine,role:'owner',fixed:true}]:[]),...members.filter(m=>!(mainOwner&&m.email===mine))];
-  $('#mList').innerHTML=rows.map(m=>`<div class="mrow" data-email="${esc(m.email)}"><span class="me">${esc(m.email)}</span>${m.fixed?'<span class="small">מנהל ראשי</span>':`<select data-role aria-label="הרשאה">${Object.entries(ROLES).map(([k,v])=>`<option value="${k}"${k===m.role?' selected':''}>${v}</option>`).join('')}</select><button type="button" class="btn sm" data-rm>הסר</button>`}</div>`).join('');
+  $('#mList').innerHTML=rows.map(m=>`<div class="mrow" data-email="${esc(m.email)}"><span class="me">${esc(m.email)}</span>${m.fixed?'<span class="small">מנהל ראשי</span>':`<select data-role aria-label="הרשאה">${Object.entries(ROLES).map(([k,v])=>`<option value="${k}"${k===m.role?' selected':''}>${v}</option>`).join('')}</select><button type="button" class="btn sm" data-rm>הסר</button>${m.role==='custom'?`<button type="button" class="btn sm pmb" data-perm>${esc(permText(m))}</button>`:''}`}</div>`).join('');
 }
+const shortName=n=>n===1?defName(1):n;
+const permText=m=>[m.edit.length?'עורך: '+m.edit.map(shortName).join(', '):'',m.view.length?'צופה: '+m.view.map(shortName).join(', '):''].filter(Boolean).join(' · ')||'אין גישה לשום מקום';
+/* per-place permissions. pmFor: {email, isNew} */
+let pmFor=null;
+function openPerm(email,m){
+  pmFor={email,isNew:!m};$('#pmWho').textContent=email;$('#pmErr').textContent='';$('#pmAll').value='';
+  const had=m?.role==='custom',at=n=>had?(m.edit.includes(n)?'edit':m.view.includes(n)?'view':'none'):!m?'none':m.role==='viewer'?'view':'edit';
+  $('#pmList').innerHTML=PLACES.map(n=>`<label>${esc(aptName(n))}<select data-pm="${n}">${[['edit','עורך'],['view','צופה'],['none','ללא גישה']].map(([k,v])=>`<option value="${k}"${k===at(n)?' selected':''}>${v}</option>`).join('')}</select></label>`).join('');
+  $('#pm').showModal();
+}
+$('#pmAll').onchange=e=>{if(e.target.value)document.querySelectorAll('[data-pm]').forEach(s=>{s.value=e.target.value})};
+$('#pmList').onchange=()=>{$('#pmAll').value=''};
+$('#pmCancel').onclick=()=>$('#pm').close();
+$('#pm').onclose=()=>renderMembers(); // puts the role list back if nothing was saved
+$('#pmSave').onclick=async()=>{
+  const by=k=>[...document.querySelectorAll('[data-pm]')].filter(s=>s.value===k).map(s=>+s.dataset.pm),data={role:'custom',edit:by('edit'),view:by('view')};
+  if(!data.edit.length&&!data.view.length){$('#pmErr').textContent='בחר לפחות מקום אחד. כדי לחסום לגמרי, הסר את המשתמש.';return}
+  $('#pmSave').disabled=true;
+  try{
+    if(pmFor.isNew){await api.setDoc('members/'+pmFor.email,{...data,addedBy:me.email.toLowerCase(),addedAt:Date.now()});$('#mEmail').value='';$('#mErr').textContent=''}
+    else await api.updateDoc('members/'+pmFor.email,data);
+    toast(pmFor.isNew?'נוסף: '+pmFor.email:'ההרשאות עודכנו');$('#pm').close();
+  }catch(e){$('#pmErr').textContent=/permission/.test(e?.code||'')?'לא נשמר. צריך קודם לפרסם ב-Firebase את חוקי הגישה החדשים.':'לא נשמר. '+errText(e)}
+  finally{$('#pmSave').disabled=false}
+};
 $('#mList').onchange=async e=>{const s=e.target.closest('[data-role]');if(!s)return;const em=s.closest('.mrow').dataset.email;
+  if(s.value==='custom'){openPerm(em,members.find(m=>m.email===em));return}
   try{await api.updateDoc('members/'+em,{role:s.value});toast('ההרשאה עודכנה')}catch(err){$('#mErr').textContent='לא נשמר. '+errText(err)}};
-$('#mList').onclick=async e=>{const b=e.target.closest('[data-rm]');if(!b)return;const em=b.closest('.mrow').dataset.email;
+$('#mList').onclick=async e=>{const p=e.target.closest('[data-perm]');if(p){const em=p.closest('.mrow').dataset.email;openPerm(em,members.find(m=>m.email===em));return}
+  const b=e.target.closest('[data-rm]');if(!b)return;const em=b.closest('.mrow').dataset.email;
   if(em===me.email.toLowerCase()){$('#mErr').textContent='אי אפשר להסיר את עצמך.';return}
   try{await api.deleteDoc('members/'+em);toast('המשתמש הוסר')}catch(err){$('#mErr').textContent='לא הוסר. '+errText(err)}};
 $('#mAdd').onclick=async()=>{
   const em=$('#mEmail').value.trim().toLowerCase(),r=$('#mRole').value;
   if(!/^[^@\s/]+@[^@\s/]+\.[^@\s/]+$/.test(em)){$('#mErr').textContent='כתוב כתובת מייל תקינה.';return}
+  if(r==='custom'){openPerm(em,members.find(m=>m.email===em));return}
   try{await api.setDoc('members/'+em,{role:r,addedBy:me.email.toLowerCase(),addedAt:Date.now()});$('#mEmail').value='';$('#mErr').textContent='';toast('נוסף: '+em)}
   catch(e){$('#mErr').textContent='לא נוסף. '+errText(e)}
 };

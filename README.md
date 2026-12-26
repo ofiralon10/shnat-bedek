@@ -15,10 +15,11 @@
   - **מנהל**: הכל, כולל ניהול משתמשים.
   - **עורך**: מוסיף, עורך, מסמן כתוקן ומוחק תקלות.
   - **צופה**: רואה בלבד.
+  - **לפי דירה**: לכל דירה ולבניין בנפרד: עורך, צופה או ללא גישה. מקום ללא גישה לא מוצג ולא נקרא מהשרת. דורש את גרסת ה-rules שמכירה את `custom`.
 - ההרשאות נאכפות בשרת דרך ה-rules, לא רק בממשק.
 
 ## נתונים
-- `members/{email}`: `{role, addedBy, addedAt}`
+- `members/{email}`: `{role, addedBy, addedAt}`, וב-`role: custom` גם `edit:[...]` ו-`view:[...]` עם מספרי המקומות
 - מקום 1 הוא "בניין" (אין דירה 1), ודירות 2 עד 10 לפי המספר.
 - `apts/{1..10}`: `{name, areas:[...]}`. `areas` קיים רק אחרי שערכו את רשימת האזורים של הדירה
 - `defects/{id}`: `{apt, text, loc, photos:[{p,u}], audio:{p,u,t}|null, createdAt, createdBy, updatedAt, updatedBy, done, fixedOn, fixedBy, fixNote}`
