@@ -47,7 +47,7 @@ h2{margin:0;font-size:28px;line-height:1.1}
 .tab.on{background:var(--pri);color:var(--bg);border-color:var(--pri)}
 #locF,#resF{width:auto;flex:1 1 130px;max-width:260px;min-height:44px;padding:0 12px;border-radius:22px;background:var(--card);text-overflow:ellipsis}
 #locF.on,#resF.on{border-color:var(--pri);background:var(--soft);font-weight:500}
-.copy{margin-inline-start:auto;min-height:44px;padding:0 12px;color:var(--pri);font-weight:500}
+.copy{margin-inline-start:auto;min-height:44px;padding:0 12px;color:var(--pri);font-weight:500}.lbtns{display:flex;margin-inline-start:auto}.lbtns .copy{margin:0}
 #stat{color:var(--mut);font-size:14px;margin:0 0 10px}
 #list{display:grid;gap:8px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;border-inline-start:5px solid var(--acc);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
@@ -154,6 +154,25 @@ h4{margin:6px 0 4px;font-size:17px}
 .madd{display:grid;gap:10px}
 .ver{text-align:center;color:var(--mut);font-size:13px;margin:28px 0 0}
 body.ro .edonly{display:none!important}
+/* printed report: only #rep reaches the paper, always dark on white */
+#rep{display:none}
+@page{size:A4;margin:10mm 10mm 12mm;@bottom-center{content:"עמוד " counter(page) " מתוך " counter(pages);font:9pt Arial,sans-serif;color:#4a555b}}
+@media print{
+:root{color-scheme:light!important}
+html:has(body.rep),body.rep{background:#fff!important;margin:0!important;padding:0!important;min-height:0!important;height:auto!important}
+body.rep>*:not(#rep){display:none!important}
+body.rep #rep{display:block;color:#1b2226;font-size:10pt;line-height:1.35;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+#rep p,#rep h1{margin:0}
+#rep .rh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:2px solid #104c5b;padding-bottom:6px;margin-bottom:10px}
+#rep h1{font-size:15pt;color:#104c5b}#rep .rh p{font-size:9pt;color:#4a555b}
+#rep .cols{column-count:2;column-gap:10px;padding:0 2px}
+#rep .rc{break-inside:avoid;page-break-inside:avoid;border:1px solid #b9c1c5;border-radius:4px;padding:6px 8px;margin:0 0 8px;overflow-wrap:anywhere}
+#rep .rt{display:flex;gap:6px;align-items:center;font-size:9.5pt;margin-bottom:2px}
+#rep .rn{font-weight:700;color:#104c5b;font-size:11pt}#rep .rt i{font-style:normal;color:#4a555b}
+#rep .bx{width:14px;height:14px;border:1.5px solid #1b2226;margin-inline-start:auto;flex:none;text-align:center;font-size:12px;line-height:11px}
+#rep .rx{white-space:pre-wrap}#rep .rd{color:#4a555b;font-size:8.5pt;margin-top:2px}
+#rep .ims{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}#rep .ims img{width:104px;height:80px;object-fit:cover;display:block}
+}
 @media(prefers-reduced-motion:no-preference){.apt,.tab,.card{transition:background .15s}}
 </style>
 </head>
@@ -218,7 +237,7 @@ body.ro .edonly{display:none!important}
     <button class="tab" data-f="all" role="tab">הכל</button>
     <select id="locF" aria-label="סינון לפי אזור" hidden></select>
     <select id="resF" aria-label="סינון לפי אחריות" hidden></select>
-    <button class="copy" id="copyBtn">העתק רשימה</button>
+    <span class="lbtns"><button class="copy" id="copyBtn">העתק רשימה</button><button class="copy" id="prBtn">הדפסת דוח</button></span>
   </div>
   <p id="stat" hidden></p>
   <div id="list"></div>
@@ -372,9 +391,10 @@ body.ro .edonly{display:none!important}
 <dialog id="vw" aria-label="תמונה"><img id="vwImg" alt="תמונת התקלה"><video id="vwVid" controls playsinline hidden></video><button type="button" id="vwDel" class="edonly" aria-label="מחיקה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button><button type="button" id="vwClose" aria-label="סגירה">×</button></dialog>
 
 <div id="toast" role="status" hidden></div>
+<div id="rep" lang="he" dir="rtl"></div>
 <script>
 /* ===== הגדרות: למלא לפני העלאה ===== */
-const VERSION='1.013';
+const VERSION='1.014';
 // המנהל הראשי מוגדר רק בקבצי ה-rules ב-Firebase, כדי שהמייל לא יופיע בקובץ הציבורי.
 // מ-Firebase Console > Project settings > Your apps > Web app > SDK setup and configuration
 const FIREBASE_CONFIG={
@@ -1069,6 +1089,35 @@ $('#copyBtn').onclick=()=>{
     return `${i+1}. ${d.loc?'['+d.loc+'] ':''}${d.text||(d.audio?'(הודעה קולית)':p?'(תמונה)':'(סרטון)')}${d.resp?' · באחריות: '+d.resp:''}${p?` · ${p} תמונות`:''}${v?` · ${v} סרטונים`:''}`});
   const txt=`${aptName(cur)}${locF==='*'?'':' · '+(locF||'ללא אזור')}${resF==='*'?'':' · '+(resF?'באחריות '+resF:'ללא אחראי')} · תקלות פתוחות (${open.length})\n${lines.join('\n')||'אין תקלות פתוחות'}`;
   navigator.clipboard?.writeText(txt).then(()=>toast('הרשימה הועתקה'),()=>toast('ההעתקה לא הצליחה'))??toast('ההעתקה לא זמינה כאן');
+};
+
+/* printed report: this apartment, exactly as filtered on screen */
+function report(){
+  const old=(a,b)=>a.createdAt-b.createdAt,mine=defects.filter(d=>d.apt===cur&&inArea(d)).sort(old),open=mine.filter(d=>!d.done),done=mine.filter(d=>d.done);
+  const list=filter==='open'?open:filter==='done'?done:[...open,...done];
+  const cards=list.map((d,i)=>{const vids=d.photos.filter(isVid).length,ph=d.photos.filter(p=>!isVid(p)&&safeUrl(p.u));
+    const inApp=[vids&&(vids>1?vids+' סרטונים':'סרטון'),d.audio&&'הקלטה'].filter(Boolean).join(' ו');
+    const info=[fmtTs(d.createdAt),d.done&&`תוקן ב-${fmtDay(d.fixedOn)}${d.fixedBy?' על ידי '+d.fixedBy:''}`,d.done&&d.fixNote,inApp&&`יש ${inApp} באפליקציה`].filter(Boolean).join(' · ');
+    return `<div class="rc"><div class="rt"><span class="rn">${i+1}</span><b>${esc(d.loc||'ללא אזור')}</b><i>· ${esc(d.resp||'ללא אחראי')}</i><span class="bx">${d.done?'✓':''}</span></div>${d.text?`<p class="rx">${esc(d.text)}</p>`:''}<p class="rd">${esc(info)}</p>${ph.length?`<div class="ims">${ph.map(p=>`<img src="${esc(safeUrl(p.u))}" alt="">`).join('')}</div>`:''}</div>`}).join('');
+  const head=[{open:'פתוחות',done:'תוקנו',all:'פתוחות ותוקנו'}[filter],locF==='*'?'כל האזורים':locF||'ללא אזור',resF==='*'?'כל האחראים':resF||'ללא אחראי',list.length===1?'ליקוי אחד':list.length+' ליקויים',fmtTs(Date.now())].join(' · ');
+  return{n:list.length,html:`<div class="rh"><h1>${esc(aptName(cur))} – דוח ליקויים</h1><p>${esc(head)}</p></div><div class="cols">${cards}</div>`};
+}
+const TITLE=document.title;
+// The report stays until the next touch: iPhones report "printing finished" while the print screen is still open.
+function endReport(){if(!document.body.classList.contains('rep'))return;document.body.classList.remove('rep');$('#rep').innerHTML='';document.title=TITLE}
+addEventListener('pointerdown',endReport,true);
+$('#prBtn').onclick=async()=>{
+  if(!loaded)return toast('הנתונים עוד נטענים');
+  const r=report(),b=$('#prBtn');if(!r.n)return toast('אין מה להדפיס בסינון הזה');
+  b.disabled=true;b.textContent='מכין דוח…';
+  const title=`${aptName(cur)} - דוח ליקויים ${fmtTs(Date.now())}`,el=$('#rep');el.innerHTML=r.html;
+  let bad=0;const imgs=[...el.querySelectorAll('img')];
+  await Promise.race([Promise.all(imgs.map(i=>i.decode().catch(()=>{}))),new Promise(f=>setTimeout(f,20000))]);
+  for(const i of imgs)if(!i.naturalWidth){bad++;i.remove()}
+  b.disabled=false;b.textContent='הדפסת דוח';
+  if(bad)toast(bad===1?'תמונה אחת לא נטענה ולא תופיע בדוח':bad+' תמונות לא נטענו ולא יופיעו בדוח');
+  document.body.classList.add('rep');document.title=title;
+  try{print()}catch(e){endReport();toast('ההדפסה לא זמינה כאן')}
 };
 
 /* install as an app */
