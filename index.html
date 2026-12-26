@@ -366,7 +366,7 @@ body.ro .edonly{display:none!important}
 <div id="toast" role="status" hidden></div>
 <script>
 /* ===== הגדרות: למלא לפני העלאה ===== */
-const VERSION='1.010';
+const VERSION='1.011';
 // המנהל הראשי מוגדר רק בקבצי ה-rules ב-Firebase, כדי שהמייל לא יופיע בקובץ הציבורי.
 // מ-Firebase Console > Project settings > Your apps > Web app > SDK setup and configuration
 const FIREBASE_CONFIG={
@@ -530,7 +530,7 @@ function card(d){
   const body=d.text?`<p class="tx">${esc(d.text)}</p>`:(d.audio||ph?'':'<p class="tx mut">ללא תיאור</p>');
   const inf=infoOpen.has(d.id),up=ups.get(d.id);
   return `<article class="card${d.done?' done':''}" data-id="${esc(d.id)}">
-    <div>${d.loc?`<span class="loc">${esc(d.loc)}</span>`:''}${d.resp?`<span class="loc rs">באחריות: ${esc(d.resp)}</span>`:''}
+    <div>${d.loc?`<span class="loc">${esc(d.loc)}</span>`:''}${d.resp?`<span class="loc rs" title="באחריות">${esc(d.resp)}</span>`:''}
     ${body}${ph?`<div class="phs">${ph}</div>`:''}${d.audio?`<div class="aurow"><audio controls preload="metadata" src="${esc(safeUrl(d.audio.u))}"></audio><button class="ic red edonly" data-act="rmaudio" aria-label="מחיקת ההקלטה" title="מחיקת ההקלטה">${IC.del}</button></div>`:''}
     ${d.done?`<p class="fx">תוקן ב-${esc(fmtDay(d.fixedOn))}${d.fixedBy?' על ידי '+esc(d.fixedBy):''}${d.fixNote?' · '+esc(d.fixNote):''}</p>`:''}
     <p class="inf"${inf?'':' hidden'}>נוסף ב-${esc(fmtTs(d.createdAt))}${d.createdBy?' על ידי '+esc(d.createdBy.split('@')[0]):''}</p>
