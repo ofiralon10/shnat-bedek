@@ -116,10 +116,34 @@ textarea{min-height:96px;resize:vertical}
 .foot{display:flex;gap:8px;flex-wrap:wrap}
 .foot .pri{flex:1;min-height:52px;font-size:18px}
 .del{color:#d33a2c;margin-inline-end:auto}
-#vw{background:#000;width:100%;height:100%;max-height:100dvh;border-radius:0}
-#vw img,#vw video{width:100%;height:100%;object-fit:contain;display:block}
-#vw button{position:fixed;top:12px;inset-inline-end:12px;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;font-size:24px}
-#vw #vwDel{inset-inline-end:auto;inset-inline-start:12px;display:grid;place-items:center}#vwDel svg{width:24px;height:24px}
+#vw{background:#000;color:#fff;width:100%;max-width:100%;height:100%;max-height:100dvh;border-radius:0;overflow:hidden}
+#vw[open]{display:flex;flex-direction:column}
+#vwStage{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:pinch-zoom;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#vw.zoom #vwStage{touch-action:auto}#vw.draw #vwStage{touch-action:none;cursor:crosshair}
+#vwPane{position:absolute;inset:0}
+#vwPane img,#vwPane video{width:100%;height:100%;object-fit:contain;display:block}
+.ink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ink polyline{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.ph .ink polyline{stroke-width:34}#rep .ink polyline{stroke-width:20}
+.vb{width:48px;height:48px;border-radius:50%;background:rgba(60,60,60,.6);color:#fff;font-size:24px;display:grid;place-items:center;flex:none}
+.vb svg{width:24px;height:24px}
+#vwClose,#vwDel,#vwCount{position:absolute;top:calc(12px + env(safe-area-inset-top));z-index:1}
+#vwClose{inset-inline-end:12px}#vwDel{inset-inline-start:12px}
+#vwCount{inset-inline:0;margin:auto;width:max-content;top:calc(20px + env(safe-area-inset-top));padding:4px 12px;border-radius:16px;background:rgba(60,60,60,.6);font-size:15px;line-height:24px;pointer-events:none}
+#vwNext,#vwPrev{position:absolute;top:0;bottom:0;margin:auto;width:44px;height:44px}#vwNext{left:6px}#vwPrev{right:6px}
+#vwMsg{margin:0;padding:8px 16px;text-align:center;color:#ffb4a8;font-size:15px}
+#vwBar,#vwFoot,#dw{flex:none;padding:8px 12px calc(12px + env(safe-area-inset-bottom))}
+#vwBar{display:flex;align-items:center;gap:10px;direction:ltr}
+#vwSeek{flex:1;height:44px;margin:0;accent-color:#6cc0d3;touch-action:none;cursor:pointer}
+#vwTime{font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#vwFoot{text-align:center}
+.vt{min-height:48px;padding:0 22px;border-radius:24px;background:rgba(80,80,80,.7);color:#fff;font-size:17px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.vt svg{width:22px;height:22px}.vt.go{background:#0f7c96;flex:1}.vt:disabled{opacity:.5}
+#dw>div{display:flex;align-items:center;gap:8px;max-width:520px;margin:0 auto}#dw>div+div{margin-top:8px}
+.dc{width:44px;height:44px;border-radius:50%;padding:0;display:grid;place-items:center;flex:none}
+.dc::before{content:"";width:28px;height:28px;border-radius:50%;background:var(--c);border:2px solid #999}
+.dc[aria-pressed=true]::before{width:36px;height:36px;border:3px solid #fff;box-shadow:0 0 0 2px #6cc0d3}
+#dwUndo{margin-inline-start:auto}.vb:disabled{opacity:.35}
 #cv{background:#000;width:100%;height:100%;max-width:100%;max-height:100dvh;border-radius:0;overflow:hidden}
 #cvVid{width:100%;height:100%;object-fit:contain;display:block}
 .cvbar{position:fixed;inset-inline:0;bottom:0;padding:16px 20px calc(20px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr auto 1fr;align-items:center;background:linear-gradient(transparent,rgba(0,0,0,.6))}
@@ -172,7 +196,7 @@ body.rep #rep{display:block;color:#1b2226;font-size:10pt;line-height:1.35;print-
 #rep .rn{font-weight:700;color:#104c5b;font-size:11pt}#rep .rt i{font-style:normal;color:#4a555b}
 #rep .bx{width:14px;height:14px;border:1.5px solid #1b2226;margin-inline-start:auto;flex:none;text-align:center;font-size:12px;line-height:11px}
 #rep .rx{white-space:pre-wrap}#rep .rd{color:#4a555b;font-size:8.5pt;margin-top:2px}
-#rep .ims{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}#rep .ims img{width:104px;height:80px;object-fit:cover;display:block}
+#rep .ims{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}#rep .im{position:relative;display:block;overflow:hidden}#rep .ims img{width:104px;height:80px;object-fit:cover;display:block}
 }
 @media(prefers-reduced-motion:no-preference){.apt,.tab,.card{transition:background .15s}}
 #apInfo{white-space:pre-line;overflow-wrap:anywhere}
@@ -402,13 +426,25 @@ body.rep #rep{display:block;color:#1b2226;font-size:10pt;line-height:1.35;print-
 <dialog id="cv" aria-label="מצלמה"><video id="cvVid" playsinline muted autoplay></video>
   <div class="cvbar"><button type="button" id="cvDone">סיום</button><button type="button" id="cvShot" aria-label="צילום"></button><span id="cvCount"></span></div></dialog>
 
-<dialog id="vw" aria-label="תמונה"><img id="vwImg" alt="תמונת התקלה"><video id="vwVid" controls playsinline hidden></video><button type="button" id="vwDel" class="edonly" aria-label="מחיקה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button><button type="button" id="vwClose" aria-label="סגירה">×</button></dialog>
+<dialog id="vw" aria-label="תמונה">
+  <div id="vwStage"><div id="vwPane"><img id="vwImg" alt="תמונת התקלה" draggable="false"><video id="vwVid" playsinline hidden></video><div id="vwInk"></div></div>
+    <button type="button" class="vb" id="vwPrev" aria-label="הקודם"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button type="button" class="vb" id="vwNext" aria-label="הבא"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button></div>
+  <button type="button" id="vwDel" class="vb edonly" aria-label="מחיקה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button>
+  <span id="vwCount" role="status"></span>
+  <button type="button" class="vb" id="vwClose" aria-label="סגירה">×</button>
+  <p id="vwMsg" role="alert" hidden></p>
+  <div id="vwBar" hidden><button type="button" class="vb" id="vwPlay"></button><input type="range" id="vwSeek" min="0" max="1" step="0.01" value="0" aria-label="מיקום בסרטון"><span id="vwTime"></span></div>
+  <div id="vwFoot" class="edonly"><button type="button" class="vt" id="vwEdit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>עריכה</button></div>
+  <div id="dw" hidden><div><span id="dwCols" style="display:contents"></span><button type="button" class="vb" id="dwUndo" aria-label="ביטול הקו האחרון" title="ביטול הקו האחרון"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7H5V3"/><path d="M5 7a8.5 8.5 0 1 1-1.5 6"/></svg></button></div>
+    <div><button type="button" class="vt" id="dwCancel">ביטול</button><button type="button" class="vt go" id="dwSave">שמירה</button></div></div>
+</dialog>
 
 <div id="toast" role="status" hidden></div>
 <div id="rep" lang="he" dir="rtl"></div>
 <script>
 /* ===== הגדרות: למלא לפני העלאה ===== */
-const VERSION='1.015';
+const VERSION='1.016';
 // המנהל הראשי מוגדר רק בקבצי ה-rules ב-Firebase, כדי שהמייל לא יופיע בקובץ הציבורי.
 // מ-Firebase Console > Project settings > Your apps > Web app > SDK setup and configuration
 const FIREBASE_CONFIG={
@@ -424,7 +460,7 @@ const FIREBASE_CONFIG={
 /*FB-START*/
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {getAuth,onAuthStateChanged,sendSignInLinkToEmail,isSignInWithEmailLink,signInWithEmailLink,GoogleAuthProvider,signInWithPopup,signOut} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-import {getFirestore,collection,doc,onSnapshot,addDoc,updateDoc,setDoc,deleteDoc,getDoc,serverTimestamp,arrayUnion,arrayRemove,query,where} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import {getFirestore,collection,doc,onSnapshot,addDoc,updateDoc,setDoc,deleteDoc,getDoc,serverTimestamp,arrayUnion,arrayRemove,query,where,runTransaction} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 import {getStorage,ref,uploadBytesResumable,getDownloadURL,deleteObject} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js';
 const fbApp=initializeApp(FIREBASE_CONFIG);
 const auth=getAuth(fbApp),fs=getFirestore(fbApp),st=getStorage(fbApp);
@@ -447,6 +483,7 @@ const api={
   now:()=>serverTimestamp(),
   union:v=>arrayUnion(v),
   without:v=>arrayRemove(v),
+  editDoc:(path,change)=>runTransaction(fs,async t=>{const r=doc(fs,path),s=await t.get(r);if(!s.exists())throw new Error('התקלה כבר לא קיימת');t.update(r,change(s.data()))}),
   mergeDoc:(path,data)=>setDoc(doc(fs,path),data,{merge:true}),
   upload:async(path,blob,type,prog)=>{const r=ref(st,path),t=uploadBytesResumable(r,blob,{contentType:type});if(prog)t.on('state_changed',s=>prog(Math.round(100*s.bytesTransferred/(s.totalBytes||1))),()=>{});await t;return getDownloadURL(r)},
   remove:path=>deleteObject(ref(st,path)),
@@ -567,7 +604,7 @@ function startData(){
   const gotDefects=docs=>{
     clearTimeout(t);status('');
     defects=docs.map(({id,data:v})=>({id,apt:+v.apt,text:String(v.text||''),loc:String(v.loc||''),resp:String(v.resp||''),
-      photos:Array.isArray(v.photos)?v.photos.filter(p=>p&&p.u).map(p=>({p:String(p.p||''),u:String(p.u)})):[],
+      photos:Array.isArray(v.photos)?v.photos.filter(p=>p&&p.u).map(p=>({p:String(p.p||''),u:String(p.u),...(p.k?{k:String(p.k)}:{})})):[],
       audio:v.audio&&v.audio.u?{p:String(v.audio.p||''),u:String(v.audio.u),t:String(v.audio.t||'')}:null,
       createdAt:+v.createdAt||0,createdBy:String(v.createdBy||''),importedFrom:String(v.importedFrom||''),done:!!v.done,fixedOn:String(v.fixedOn||''),fixedBy:String(v.fixedBy||''),fixNote:String(v.fixNote||''),
       pend:!!v.pend&&!v.done,pendBy:String(v.pendBy||''),apprOn:String(v.apprOn||''),apprBy:String(v.apprBy||''),apprNote:String(v.apprNote||''),rejOn:String(v.rejOn||''),rejBy:String(v.rejBy||''),rejNote:String(v.rejNote||'')}));
@@ -589,7 +626,15 @@ function renderApts(){
 }
 // Videos sit in the same photos array; the file extension tells them apart.
 const isVid=p=>/\.(mp4|webm|mov|3gp|mkv|m4v)$/i.test(p.p);
-const thumb=p=>isVid(p)?`<video src="${esc(safeUrl(p.u))}#t=0.1" preload="metadata" muted playsinline></video>`:`<img src="${esc(safeUrl(p.u))}" alt="" loading="lazy">`;
+/* A drawing on a photo is kept beside it as lines (photos[].k), so the photo itself never changes.
+   k = "<height>|<colour> <width> x,y x,y …|…" on a canvas 1000 wide. */
+const INK=['#ff3b30','#ffd60a','#0a84ff','#ffffff','#111111'],INKMAX=60000;
+function inkRead(k){const[h,...ls]=String(k||'').split('|');if(!/^[1-9]\d{1,4}$/.test(h))return null;
+  return{h:+h,s:ls.filter(l=>/^[0-4] \d{1,3}( \d{1,5},\d{1,5})+$/.test(l))}}
+const inkText=o=>o.s.length?o.h+'|'+o.s.join('|'):'';
+const inkLine=l=>{const[c,w,...pt]=l.split(' ');return`<polyline stroke="${INK[c]}" stroke-width="${w}" points="${pt.join(' ')}"/>`};
+const inkSvg=(o,fit)=>o?`<svg class="ink" viewBox="0 0 1000 ${o.h}" preserveAspectRatio="xMidYMid ${fit}" aria-hidden="true">${o.s.map(inkLine).join('')}</svg>`:'';
+const thumb=p=>isVid(p)?`<video src="${esc(safeUrl(p.u))}#t=0.1" preload="metadata" muted playsinline></video>`:`<img src="${esc(safeUrl(p.u))}" alt="" loading="lazy">${inkSvg(inkRead(p.k),'slice')}`;
 const icon=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${p}</svg>`;
 const IC={cam:icon('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'),vid:icon('<rect x="3" y="6" width="12" height="12" rx="2"/><path d="M15 11l6-3.5v9L15 13z"/>'),edit:icon('<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>'),
   info:icon('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6v.1"/>'),ok:icon('<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16 9.5"/>'),del:icon('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>'),back:icon('<path d="M9 7H5V3"/><path d="M5 7a8.5 8.5 0 1 1-1.5 6"/>')};
@@ -667,7 +712,7 @@ function fillLocs(v,apt){ // built when the editor opens, so a live update never
 }
 $('#loc').onchange=()=>{const n=$('#loc').value===NEW;$('#locNewBox').hidden=!n;if(n)$('#locNew').focus()};
 $('#locNew').onkeydown=e=>{if(e.key==='Enter')e.preventDefault()};
-function renderAll(){document.body.classList.toggle('ro',!canEdit());renderApts();renderList();renderLists()}
+function renderAll(){document.body.classList.toggle('ro',!canEdit());renderApts();renderList();renderLists();if($('#vw').open)vwSync()}
 
 /* ---------- editor ---------- */
 function renderDraft(){
@@ -885,6 +930,7 @@ $('#save').onclick=async()=>{
   // keep anything added from the card, or by someone else, while this form was open
   // and leave out anything removed meanwhile
   if(old){d.photos=d.photos.filter(p=>!d.had.has(p.p)||old.photos.some(x=>x.p===p.p));if(d.audio&&d.audio.p===d.hadAu&&!old.audio)d.audio=null}
+  if(old)d.photos=d.photos.map(p=>old.photos.find(x=>x.p===p.p)||p); // a drawing saved meanwhile
   if(old)old.photos.forEach(p=>{if(!d.had.has(p.p)&&!d.photos.some(x=>x.p===p.p))d.photos.push(p)});
   const data={apt:d.apt,text,loc,resp,photos:d.photos,audio:d.audio||null,updatedAt:Date.now(),updatedBy:me.email.toLowerCase()};
   $('#save').disabled=true;
@@ -920,7 +966,7 @@ async function delMedia(id,change,path){
 let vwAt=null; // {id,p}: what the viewer is showing
 $('#vwDel').onclick=()=>{
   const at=vwAt,p=defects.find(d=>d.id===at?.id)?.photos.find(x=>x.p===at.p);if(!p||!canEdit())return;
-  confirmDel(isVid(p)?'למחוק את הסרטון?':'למחוק את התמונה?','המחיקה היא לצמיתות.',()=>delMedia(at.id,{photos:api.without({p:p.p,u:p.u})},p.p));
+  confirmDel(isVid(p)?'למחוק את הסרטון?':'למחוק את התמונה?','המחיקה היא לצמיתות.',()=>delMedia(at.id,{photos:api.without(p)},p.p));
 };
 
 /* editable lists of one place: areas, and who is responsible */
@@ -983,7 +1029,7 @@ $('#arSave').onclick=async()=>{
 const NOFIX={pend:false,pendBy:'',fixedOn:'',fixedBy:'',fixNote:''},NOAPPR={apprOn:'',apprBy:'',apprNote:''};
 let apId=null;
 $('#list').onclick=async e=>{
-  const v=e.target.closest('[data-view]');if(v){if(v.dataset.view){vwAt={id:v.closest('.card').dataset.id,p:v.dataset.p};openView(v.dataset.view,'v' in v.dataset)}return}
+  const v=e.target.closest('[data-view]');if(v){if(v.dataset.view)openView(v.closest('.card').dataset.id,v.dataset.p);return}
   const b=e.target.closest('[data-act]');if(!b)return;
   if(b.dataset.act==='info'){const c=b.closest('.card'),id=c.dataset.id,on=!infoOpen.has(id);if(on)infoOpen.add(id);else infoOpen.delete(id);c.querySelector('.inf').hidden=!on;b.setAttribute('aria-expanded',on);return}
   const d=defects.find(x=>x.id===b.closest('.card').dataset.id);if(!d)return;
@@ -1016,11 +1062,109 @@ $('#fxSave').onclick=async()=>{
   catch(e){$('#fxErr').textContent=!canEdit()&&/permission/.test(e?.code||'')?'לא נשמר. מנהל האפליקציה צריך לפרסם את חוקי הגישה החדשים ב-Firebase.':'לא נשמר. '+errText(e)}
   finally{$('#fxSave').disabled=false}
 };
-$('#vwClose').onclick=()=>$('#vw').close();
-$('#vw').onclick=e=>{if(!e.target.closest('#vwDel,#vwVid,#vwClose'))$('#vw').close()};
-$('#vw').addEventListener('close',()=>{const v=$('#vwVid');v.pause();v.removeAttribute('src');v.load()});
-function openView(u,vid){$('#vwImg').hidden=vid;$('#vwVid').hidden=!vid;$('#vw').setAttribute('aria-label',vid?'סרטון':'תמונה');
-  if(vid){$('#vwVid').src=u;$('#vwVid').play().catch(()=>{})}else $('#vwImg').src=u;$('#vw').showModal()}
+/* ---------- viewer: one defect's photos and videos ---------- */
+const vwd=$('#vw'),vv=$('#vwVid');
+const vwList=()=>(defects.find(d=>d.id===vwAt?.id)?.photos||[]).filter(p=>safeUrl(p.u));
+const vwNow=()=>vwList().find(p=>p.p===vwAt?.p);
+const vwErr=t=>{$('#vwMsg').textContent=t;$('#vwMsg').hidden=!t};
+function openView(id,p){vwAt={id,p};if(!vwNow())return;vwShow();if(!vwd.open)vwd.showModal()}
+function vwNav(){const l=vwList(),i=l.findIndex(p=>p.p===vwAt?.p);
+  $('#vwCount').hidden=l.length<2||!!ink;$('#vwCount').textContent=`${i+1} מתוך ${l.length}`;
+  $('#vwPrev').hidden=i<=0||!!ink;$('#vwNext').hidden=i<0||i>=l.length-1||!!ink}
+function vwShow(){
+  const p=vwNow(),vid=isVid(p);vwStop();vwErr('');
+  $('#vwImg').hidden=vid;vv.hidden=!vid;$('#vwBar').hidden=!vid;$('#vwFoot').hidden=vid;vwd.setAttribute('aria-label',vid?'סרטון':'תמונה');
+  $('#vwImg').removeAttribute('src');$('#vwInk').innerHTML=inkSvg(inkRead(p.k),'meet');
+  if(vid){vwUi();vv.src=p.u;vv.play().catch(()=>{})}else $('#vwImg').src=p.u;
+  vwNav();
+}
+// Live changes while the viewer is open. A drawing in progress is left alone.
+function vwSync(){if(ink)return;const p=vwNow();if(!p){vwd.close();return}$('#vwInk').innerHTML=inkSvg(inkRead(p.k),'meet');vwNav()}
+function vwStep(n){const l=vwList(),i=l.findIndex(p=>p.p===vwAt?.p),p=l[i+n];if(i<0||!p||ink)return false;
+  vwAt.p=p.p;vwShow(); // right to left, like the card: the next one comes in from the left
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)$('#vwPane').animate([{transform:'translateX('+(-60*n)+'%)',opacity:.3},{transform:'none',opacity:1}],{duration:180,easing:'ease-out'});
+  return true}
+$('#vwNext').onclick=()=>vwStep(1);$('#vwPrev').onclick=()=>vwStep(-1);
+vwd.addEventListener('keydown',e=>{if(e.target.id==='vwSeek')return;if(e.key==='ArrowLeft')vwStep(1);if(e.key==='ArrowRight')vwStep(-1)});
+$('#vwClose').onclick=()=>vwd.close();
+$('#vwImg').onerror=()=>{if($('#vwImg').getAttribute('src'))vwErr('התמונה לא נטענה. בדוק את החיבור לאינטרנט.')};
+vwd.addEventListener('close',()=>{vwStop();$('#vwImg').removeAttribute('src');endDraw()});
+vwd.addEventListener('cancel',e=>{if(ink&&e.target===vwd){e.preventDefault();leaveDraw()}});
+
+/* video: own play button and progress bar */
+let vFix=null,vScrub=false,vWas=false; // vFix: finding the length of a video that does not state it
+const PLAY='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>',PAUSE='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
+const mmss=s=>{s=Math.floor(s||0);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function vwUi(){if(vFix)return;const on=vScrub?vWas:!vv.paused&&!vv.ended,d=Number.isFinite(vv.duration)?vv.duration:0,b=$('#vwPlay'),r=$('#vwSeek');
+  if(b._on!==on){b._on=on;b.innerHTML=on?PAUSE:PLAY;b.setAttribute('aria-label',on?'השהיה':'הפעלה')}
+  r.disabled=!d;r.max=d||1;if(!vScrub)r.value=vv.currentTime;
+  const t=vScrub?+r.value:vv.currentTime;$('#vwTime').textContent=mmss(t)+(d?' / '+mmss(d):'');r.setAttribute('aria-valuetext',mmss(t))}
+function vwStop(){clearTimeout(vFix);vFix=null;vScrub=false;vv.pause();if(vv.getAttribute('src')){vv.removeAttribute('src');vv.load()}}
+function vwToggle(){if(vFix)return;if(vv.paused||vv.ended)vv.play().catch(()=>{});else vv.pause()}
+// Videos recorded in the browser often have no length, so the bar could not move. Jumping past the end makes the browser work it out.
+function vFixed(){if(!vFix)return;clearTimeout(vFix);vFix=null;vv.currentTime=0;vv.muted=false;vv.play().catch(()=>{});vwUi()}
+vv.addEventListener('loadedmetadata',()=>{if(vv.duration===Infinity){vFix=setTimeout(vFixed,5000);vv.muted=true;vv.pause();vv.currentTime=1e9}else vwUi()});
+vv.addEventListener('durationchange',()=>{if(vFix&&Number.isFinite(vv.duration))vFixed();else vwUi()});
+['play','pause','ended','timeupdate','seeked'].forEach(n=>vv.addEventListener(n,vwUi));
+vv.addEventListener('error',()=>{if(vv.getAttribute('src'))vwErr('הסרטון לא נטען, או שהמכשיר לא יודע לנגן אותו.')});
+$('#vwPlay').onclick=vwToggle;
+$('#vwSeek').oninput=()=>{if(!vScrub){vWas=!vv.paused&&!vv.ended;vScrub=true;vv.pause()}vv.currentTime=+$('#vwSeek').value;vwUi()};
+$('#vwSeek').onchange=()=>{if(!vScrub)return;vScrub=false;if(vWas&&vv.currentTime<vv.duration)vv.play().catch(()=>{});vwUi()};
+
+/* swipe between items; draw when editing */
+let sw=null,swiped=false,ink=null; // ink: {id,p,h,s:lines,was,live} while drawing
+const stage=$('#vwStage'),pane=$('#vwPane');
+visualViewport?.addEventListener('resize',()=>vwd.classList.toggle('zoom',visualViewport.scale>1.02));
+stage.addEventListener('pointerdown',e=>{
+  if(ink)return inkDown(e);
+  if(!e.isPrimary){sw=null;pane.style.transform='';swiped=true;return} // two fingers: zoom
+  swiped=false;sw=null;if(e.button||e.target.closest('button')||vwd.classList.contains('zoom'))return;
+  sw={x:e.clientX,y:e.clientY,on:false}});
+stage.addEventListener('pointermove',e=>{
+  if(ink)return inkMove(e);if(!sw||!e.isPrimary)return;
+  const dx=e.clientX-sw.x,dy=e.clientY-sw.y;
+  if(!sw.on){if(Math.max(Math.abs(dx),Math.abs(dy))<10)return;swiped=true;if(Math.abs(dy)>Math.abs(dx)){sw=null;return}sw.on=true;stage.setPointerCapture(e.pointerId)}
+  const edge=(dx>0?$('#vwNext'):$('#vwPrev')).hidden;pane.style.transform='translateX('+(edge?dx/4:dx)+'px)'});
+stage.addEventListener('pointerup',e=>{
+  if(ink)return inkUp(e);if(!sw||!e.isPrimary)return;
+  const dx=e.clientX-sw.x,on=sw.on;sw=null;pane.style.transform='';if(on&&Math.abs(dx)>50)vwStep(dx>0?1:-1)});
+stage.addEventListener('pointercancel',e=>{if(ink)return inkUp(e);if(e.isPrimary){sw=null;pane.style.transform=''}});
+stage.onclick=e=>{if(ink||swiped||e.target.closest('button'))return;if(e.target===vv)vwToggle();else vwd.close()};
+
+$('#dwCols').innerHTML=['אדום','צהוב','כחול','לבן','שחור'].map((n,i)=>`<button type="button" class="dc" data-c="${i}" style="--c:${INK[i]}" aria-label="${n}" aria-pressed="${!i}"></button>`).join('');
+let inkC=0,inkBusy=false;
+$('#dwCols').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;inkC=+b.dataset.c;document.querySelectorAll('.dc').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+function drawUi(){const on=!!ink;vwd.classList.toggle('draw',on);$('#dw').hidden=!on;$('#vwFoot').hidden=on||!vwNow()||isVid(vwNow());$('#vwClose').hidden=$('#vwDel').hidden=on;
+  $('#dwUndo').disabled=!ink?.s.length||inkBusy;$('#dwSave').disabled=inkBusy||!ink||inkText(ink)===ink.was;$('#dwCancel').disabled=inkBusy;vwNav()}
+const inkShow=()=>{$('#vwInk').innerHTML=inkSvg(ink,'meet');drawUi()};
+$('#vwEdit').onclick=()=>{const p=vwNow(),im=$('#vwImg');if(!p||!canEdit())return;
+  if(!im.naturalWidth)return vwErr('התמונה עוד נטענת. נסה שוב בעוד רגע.');
+  const old=inkRead(p.k);vwErr('');ink={id:vwAt.id,p:p.p,h:Math.min(99999,Math.max(10,old?.h||Math.round(1000*im.naturalHeight/im.naturalWidth))),s:old?.s||[],was:'',live:null};ink.was=inkText(ink);inkShow()};
+function endDraw(){ink=null;inkBusy=false;vwErr('');drawUi();if(vwd.open)vwSync()}
+function leaveDraw(){if(inkBusy)return;if(inkText(ink)===ink.was)endDraw();else confirmDel('לצאת בלי לשמור?','מה שציירת עכשיו לא יישמר.',endDraw,'יציאה')}
+$('#dwCancel').onclick=leaveDraw;
+$('#dwUndo').onclick=()=>{if(ink.live)return;ink.s=ink.s.slice(0,-1);inkShow()};
+function inkAt(e){const m=$('#vwInk svg').getScreenCTM(),pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());
+  return[Math.min(1000,Math.max(0,Math.round(pt.x))),Math.min(ink.h,Math.max(0,Math.round(pt.y)))]}
+function inkDown(e){if(!e.isPrimary||e.button||inkBusy||ink.live)return;
+  if(inkText(ink).length>INKMAX)return vwErr('יש כבר הרבה ציורים על התמונה. שמור, או בטל קו אחרון.');
+  e.preventDefault();stage.setPointerCapture(e.pointerId);const a=inkAt(e),el=document.createElementNS('http://www.w3.org/2000/svg','polyline');
+  el.setAttribute('stroke',INK[inkC]);el.setAttribute('stroke-width',12);$('#vwInk svg').append(el);
+  ink.live={el,id:e.pointerId,last:a,pt:[a.join(','),[a[0]?a[0]-1:1,a[1]].join(',')]};el.setAttribute('points',ink.live.pt.join(' '))} // two points, so a tap leaves a dot
+function inkMove(e){const l=ink.live;if(!l||e.pointerId!==l.id)return;
+  const more=e.getCoalescedEvents?.()||[];for(const x of more.length?more:[e]){const a=inkAt(x);if(Math.hypot(a[0]-l.last[0],a[1]-l.last[1])<4||l.pt.length>4000)continue;l.last=a;l.pt.push(a.join(','))}
+  l.el.setAttribute('points',l.pt.join(' '))}
+function inkUp(e){const l=ink.live;if(!l||e.pointerId!==l.id)return;ink.live=null;ink.s=[...ink.s,inkC+' 12 '+l.pt.join(' ')];drawUi()}
+$('#dwSave').onclick=async()=>{
+  const d=ink;if(!d||d.live||inkBusy)return;const k=inkText(d);inkBusy=true;vwErr('');drawUi();$('#dwSave').textContent='שומר…';
+  const put=x=>{const{k:_,...r}=x;return k?{...r,k}:r};
+  try{await api.editDoc('defects/'+d.id,v=>{const l=Array.isArray(v.photos)?v.photos:[];if(!l.some(x=>x?.p===d.p))throw new Error('התמונה כבר נמחקה');
+      return{photos:l.map(x=>x?.p===d.p?put(x):x),updatedAt:Date.now(),updatedBy:me.email.toLowerCase()}});
+    const o=defects.find(x=>x.id===d.id);if(o){o.photos=o.photos.map(x=>x.p===d.p?put(x):x);renderList()}
+    if(ink===d)endDraw()}
+  catch(e){if(ink===d){inkBusy=false;drawUi();vwErr('הציור לא נשמר. '+errText(e))}else toast('הציור לא נשמר. '+errText(e))}
+  finally{$('#dwSave').textContent='שמירה'}
+};
 
 /* rename */
 $('#rnBtn').onclick=()=>{$('#rnName').value=aptName(cur);$('#rnErr').textContent='';$('#rn').showModal();$('#rnName').select()};
@@ -1135,7 +1279,7 @@ function report(){
   const cards=list.map((d,i)=>{const vids=d.photos.filter(isVid).length,ph=d.photos.filter(p=>!isVid(p)&&safeUrl(p.u));
     const inApp=[vids&&(vids>1?vids+' סרטונים':'סרטון'),d.audio&&'הקלטה'].filter(Boolean).join(' ו');
     const info=[fmtTs(d.createdAt),...fixLines(d),inApp&&`יש ${inApp} באפליקציה`].filter(Boolean).join(' · ');
-    return `<div class="rc"><div class="rt"><span class="rn">${i+1}</span><b>${esc(d.loc||'ללא אזור')}</b><i>· ${esc(d.resp||'ללא אחראי')}</i><span class="bx">${d.done?'✓':''}</span></div>${d.text?`<p class="rx">${esc(d.text)}</p>`:''}<p class="rd">${esc(info)}</p>${ph.length?`<div class="ims">${ph.map(p=>`<img src="${esc(safeUrl(p.u))}" alt="">`).join('')}</div>`:''}</div>`}).join('');
+    return `<div class="rc"><div class="rt"><span class="rn">${i+1}</span><b>${esc(d.loc||'ללא אזור')}</b><i>· ${esc(d.resp||'ללא אחראי')}</i><span class="bx">${d.done?'✓':''}</span></div>${d.text?`<p class="rx">${esc(d.text)}</p>`:''}<p class="rd">${esc(info)}</p>${ph.length?`<div class="ims">${ph.map(p=>`<span class="im"><img src="${esc(safeUrl(p.u))}" alt="">${inkSvg(inkRead(p.k),'slice')}</span>`).join('')}</div>`:''}</div>`}).join('');
   const head=[{open:'פתוחות',done:'תוקנו',all:'פתוחות ותוקנו'}[filter],locF==='*'?'כל האזורים':locF||'ללא אזור',resF==='*'?'כל האחראים':resF||'ללא אחראי',list.length===1?'ליקוי אחד':list.length+' ליקויים',fmtTs(Date.now())].join(' · ');
   return{n:list.length,html:`<div class="rh"><h1>${esc(aptName(cur))} – דוח ליקויים</h1><p>${esc(head)}</p></div><div class="cols">${cards}</div>`};
 }
@@ -1150,7 +1294,7 @@ $('#prBtn').onclick=async()=>{
   const title=`${aptName(cur)} - דוח ליקויים ${fmtTs(Date.now())}`,el=$('#rep');el.innerHTML=r.html;
   let bad=0;const imgs=[...el.querySelectorAll('img')];
   await Promise.race([Promise.all(imgs.map(i=>i.decode().catch(()=>{}))),new Promise(f=>setTimeout(f,20000))]);
-  for(const i of imgs)if(!i.naturalWidth){bad++;i.remove()}
+  for(const i of imgs)if(!i.naturalWidth){bad++;i.closest('.im').remove()}
   b.disabled=false;b.textContent='הדפסת דוח';
   if(bad)toast(bad===1?'תמונה אחת לא נטענה ולא תופיע בדוח':bad+' תמונות לא נטענו ולא יופיעו בדוח');
   document.body.classList.add('rep');document.title=title;
