@@ -51,7 +51,8 @@ h2{margin:0;font-size:28px;line-height:1.1}
 #stat{color:var(--mut);font-size:14px;margin:0 0 10px}
 #list{display:grid;gap:8px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;border-inline-start:5px solid var(--acc);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
-.card.done{border-inline-start-color:var(--ok)}
+:root{--rbg:light-dark(#fde0dd,#4a2320);--rfg:light-dark(#a3211b,#ffb9b2);--ybg:light-dark(#ffe382,#564300);--yfg:light-dark(#574000,#ffe394);--gbg:light-dark(#d5efde,#163f29);--gfg:light-dark(#145c34,#97e3b6)}
+.card{border-inline-start-color:light-dark(#e0584f,#d9655c)}.card.pend{border-inline-start-color:#e8b400}.card.done{border-inline-start-color:var(--ok)}
 .loc{display:inline-block;background:var(--soft);color:var(--ink);padding:0 8px;border-radius:8px;font-size:13px;line-height:22px;max-width:100%;overflow-wrap:anywhere}
 .tx{margin:2px 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;line-height:1.4}
 .mut{color:var(--mut)}
@@ -60,7 +61,7 @@ h2{margin:0;font-size:28px;line-height:1.1}
 .ph img,.ph video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
 .ph.v::after{content:"";position:absolute;inset:0;margin:auto;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.6) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M9 7l8 5-8 5z'/%3E%3C/svg%3E") center/contain;pointer-events:none}
 audio{width:100%;margin:4px 0;height:38px}
-.fx{margin:2px 0;color:var(--ok);font-weight:500;font-size:14px}
+.fx.y{color:var(--yfg)}.fx.r{color:var(--rfg)}.fx{margin:2px 0;color:var(--ok);font-weight:500;font-size:14px}
 .inf,.up{margin:2px 0;font-size:14px;color:var(--mut);overflow-wrap:anywhere}
 .up.bad{color:#d33a2c}
 .acts{display:flex;gap:4px;margin-inline-start:-8px}
@@ -68,9 +69,9 @@ audio{width:100%;margin:4px 0;height:38px}
 .acts button:hover{background:var(--soft)}
 .acts svg{width:22px;height:22px}
 .acts .i{margin-inline-start:auto;padding:0 8px;color:var(--mut)}.acts .i svg{width:18px;height:18px}
-.fixb{width:64px;border-radius:10px;border:1px solid var(--ok);color:var(--ok);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px;line-height:1.2;font-weight:500;padding:4px}
+.fixb{width:64px;border-radius:10px;border:1px solid currentColor;background:var(--rbg);color:var(--rfg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px;line-height:1.2;font-weight:500;padding:4px}
 .fixb svg{width:26px;height:26px}
-.done .fixb{border-color:var(--line);color:var(--mut)}
+.pend .fixb{background:var(--ybg);color:var(--yfg)}.done .fixb{background:var(--gbg);color:var(--gfg)}.fixb:disabled{opacity:1;cursor:default}
 .btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
 .pri{background:var(--pri)!important;color:var(--bg)!important;border-color:var(--pri)!important;font-weight:500}
 .empty{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:28px 16px;text-align:center;color:var(--mut)}
@@ -174,6 +175,7 @@ body.rep #rep{display:block;color:#1b2226;font-size:10pt;line-height:1.35;print-
 #rep .ims{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}#rep .ims img{width:104px;height:80px;object-fit:cover;display:block}
 }
 @media(prefers-reduced-motion:no-preference){.apt,.tab,.card{transition:background .15s}}
+#apInfo{white-space:pre-line;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -322,6 +324,18 @@ body.rep #rep{display:block;color:#1b2226;font-size:10pt;line-height:1.35;print-
   </form>
 </dialog>
 
+<dialog id="ap" class="sheet" aria-labelledby="apTitle">
+  <form class="dlg" method="dialog">
+    <h3 id="apTitle">אישור תיקון</h3>
+    <p class="small" id="apInfo"></p>
+    <label class="f">תאריך<input type="date" id="apDate"></label>
+    <label class="f">שם<input type="text" id="apBy" autocomplete="off"></label>
+    <label class="f">הערות (לא חובה)<textarea id="apNote" rows="3"></textarea></label>
+    <p class="err" id="apErr" role="alert"></p>
+    <div class="foot"><button type="button" class="btn danger" id="apNo">דחה תיקון</button><button type="button" class="btn pri" id="apYes">אשר תיקון</button></div>
+    <button type="button" class="btn" id="apCancel">ביטול</button>
+  </form>
+</dialog>
 <dialog id="cf" aria-labelledby="cfTitle">
   <form class="dlg" method="dialog">
     <h3 id="cfTitle">למחוק את התקלה?</h3>
@@ -394,7 +408,7 @@ body.rep #rep{display:block;color:#1b2226;font-size:10pt;line-height:1.35;print-
 <div id="rep" lang="he" dir="rtl"></div>
 <script>
 /* ===== הגדרות: למלא לפני העלאה ===== */
-const VERSION='1.014';
+const VERSION='1.015';
 // המנהל הראשי מוגדר רק בקבצי ה-rules ב-Firebase, כדי שהמייל לא יופיע בקובץ הציבורי.
 // מ-Firebase Console > Project settings > Your apps > Web app > SDK setup and configuration
 const FIREBASE_CONFIG={
@@ -555,7 +569,8 @@ function startData(){
     defects=docs.map(({id,data:v})=>({id,apt:+v.apt,text:String(v.text||''),loc:String(v.loc||''),resp:String(v.resp||''),
       photos:Array.isArray(v.photos)?v.photos.filter(p=>p&&p.u).map(p=>({p:String(p.p||''),u:String(p.u)})):[],
       audio:v.audio&&v.audio.u?{p:String(v.audio.p||''),u:String(v.audio.u),t:String(v.audio.t||'')}:null,
-      createdAt:+v.createdAt||0,createdBy:String(v.createdBy||''),importedFrom:String(v.importedFrom||''),done:!!v.done,fixedOn:String(v.fixedOn||''),fixedBy:String(v.fixedBy||''),fixNote:String(v.fixNote||'')}));
+      createdAt:+v.createdAt||0,createdBy:String(v.createdBy||''),importedFrom:String(v.importedFrom||''),done:!!v.done,fixedOn:String(v.fixedOn||''),fixedBy:String(v.fixedBy||''),fixNote:String(v.fixNote||''),
+      pend:!!v.pend&&!v.done,pendBy:String(v.pendBy||''),apprOn:String(v.apprOn||''),apprBy:String(v.apprBy||''),apprNote:String(v.apprNote||''),rejOn:String(v.rejOn||''),rejBy:String(v.rejBy||''),rejNote:String(v.rejNote||'')}));
     loaded=true;synced=true;renderAll();
   },noDefects=e=>{clearTimeout(t);loaded=true;synced=false;status('הנתונים לא נטענו. '+errText(e));renderAll()};
   if(mine){const got={};mine.forEach(n=>unsub.push(api.listenWhere('defects','apt',n,docs=>{got[n]=docs;if(mine.every(k=>got[k]))gotDefects(mine.flatMap(k=>got[k]))},noDefects)))}
@@ -579,18 +594,22 @@ const icon=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 const IC={cam:icon('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'),vid:icon('<rect x="3" y="6" width="12" height="12" rx="2"/><path d="M15 11l6-3.5v9L15 13z"/>'),edit:icon('<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>'),
   info:icon('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6v.1"/>'),ok:icon('<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16 9.5"/>'),del:icon('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>'),back:icon('<path d="M9 7H5V3"/><path d="M5 7a8.5 8.5 0 1 1-1.5 6"/>')};
 const infoOpen=new Set(),ups=new Map(); // ups: uploads started from a card, by defect id
+// A repair goes: open (red) -> marked as fixed, waiting (pend, yellow) -> approved (done, green), or refused and open again.
+// Defects marked before approval existed have done:true with no appr* fields and count as approved.
+const fixLines=d=>{const l=(t,on,by,note)=>t+(on?' ב-'+fmtDay(on):'')+(by?' על ידי '+by:'')+(note?' · '+note:'');
+  return d.done?[l('תוקן',d.fixedOn,d.fixedBy,d.fixNote),d.apprOn&&l('אושר',d.apprOn,d.apprBy,d.apprNote)].filter(Boolean):d.pend?[l('תוקן',d.fixedOn,d.fixedBy,d.fixNote)+' · ממתין לאישור']:d.rejOn?[l('התיקון נדחה',d.rejOn,d.rejBy,d.rejNote)]:[]};
 function card(d){
   const ph=d.photos.map((p,i)=>`<button class="ph${isVid(p)?' v':''}" data-view="${esc(safeUrl(p.u))}" data-p="${esc(p.p)}"${isVid(p)?' data-v':''} aria-label="${isVid(p)?'הפעלת סרטון':'הגדלת תמונה'} ${i+1}">${thumb(p)}</button>`).join('');
   const body=d.text?`<p class="tx">${esc(d.text)}</p>`:(d.audio||ph?'':'<p class="tx mut">ללא תיאור</p>');
   const inf=infoOpen.has(d.id),up=ups.get(d.id);
-  return `<article class="card${d.done?' done':''}" data-id="${esc(d.id)}">
+  return `<article class="card${d.done?' done':d.pend?' pend':''}" data-id="${esc(d.id)}">
     <div>${d.loc?`<span class="loc">${esc(d.loc)}</span>`:''}${d.resp?`<span class="loc rs" title="באחריות">${esc(d.resp)}</span>`:''}
     ${body}${ph?`<div class="phs">${ph}</div>`:''}${d.audio?`<div class="aurow"><audio controls preload="metadata" src="${esc(safeUrl(d.audio.u))}"></audio><button class="ic red edonly" data-act="rmaudio" aria-label="מחיקת ההקלטה" title="מחיקת ההקלטה">${IC.del}</button></div>`:''}
-    ${d.done?`<p class="fx">תוקן ב-${esc(fmtDay(d.fixedOn))}${d.fixedBy?' על ידי '+esc(d.fixedBy):''}${d.fixNote?' · '+esc(d.fixNote):''}</p>`:''}
+    ${fixLines(d).map(t=>`<p class="fx${d.done?'':d.pend?' y':' r'}">${esc(t)}</p>`).join('')}
     <p class="inf"${inf?'':' hidden'}>נוסף ב-${esc(fmtTs(d.createdAt))}${d.createdBy?' על ידי '+esc(d.createdBy.split('@')[0]):''}</p>
     <p class="up${up?.bad?' bad':''}" role="status"${up?'':' hidden'}>${esc(up?.text)}</p>
     <div class="acts"><button class="edonly" data-act="photo" aria-label="הוספת תמונה" title="הוספת תמונה">${IC.cam}</button><button class="edonly" data-act="video" aria-label="הוספת וידאו" title="הוספת וידאו">${IC.vid}</button><button class="edonly" data-act="edit" aria-label="עריכה" title="עריכה">${IC.edit}</button><button class="i" data-act="info" aria-expanded="${inf}">${IC.info}מידע</button></div></div>
-    ${d.done?`<button class="fixb edonly" data-act="unfix">${IC.back}החזר לפתוחות</button>`:`<button class="fixb edonly" data-act="fix">${IC.ok}סמן כתוקן</button>`}
+    ${d.done?`<button class="fixb" data-act="unfix"${canEdit(d.apt)?' title="החזרה לפתוחות"':' disabled'}>${IC.ok}תוקן</button>`:d.pend?`<button class="fixb" data-act="approve"${canEdit(d.apt)?'':' disabled'}>${IC.ok}${canEdit(d.apt)?'אשר תיקון':'ממתין לאישור'}</button>`:`<button class="fixb" data-act="fix">${IC.ok}סמן כתוקן</button>`}
   </article>`;
 }
 const inArea=d=>(locF==='*'||d.loc===locF)&&(resF==='*'||d.resp===resF); // both list filters
@@ -616,7 +635,8 @@ function renderList(){
   const all=defects.filter(d=>d.apt===cur);renderLocF(all);renderResF(all);
   const mine=all.filter(inArea),open=mine.filter(d=>!d.done),done=mine.filter(d=>d.done);
   $('#aptTitle').textContent=aptName(cur);
-  $('#counts').textContent=loaded?`${all.filter(d=>!d.done).length} פתוחות · ${all.filter(d=>d.done).length} תוקנו`:'טוען…';
+  const wait=all.filter(d=>d.pend).length;
+  $('#counts').textContent=loaded?`${all.filter(d=>!d.done).length} פתוחות${wait?` (${wait} לאישור)`:''} · ${all.filter(d=>d.done).length} תוקנו`:'טוען…';
   document.querySelectorAll('.tab').forEach(t=>{const on=t.dataset.f===filter;t.classList.toggle('on',on);t.setAttribute('aria-selected',on);
     const c=t.dataset.f==='open'?open.length:t.dataset.f==='done'?done.length:mine.length;t.textContent={open:'פתוחות',done:'תוקנו',all:'הכל'}[t.dataset.f]+(loaded?` (${c})`:'')});
   const byNew=(a,b)=>b.createdAt-a.createdAt;
@@ -881,7 +901,7 @@ $('#save').onclick=async()=>{
   finally{$('#save').disabled=false}
 };
 let cfGo=null;
-function confirmDel(title,text,go){$('#cfTitle').textContent=title;$('#cfText').textContent=text;cfGo=go;$('#cf').showModal()}
+function confirmDel(title,text,go,yes='מחק'){$('#cfYes').textContent=yes;$('#cfTitle').textContent=title;$('#cfText').textContent=text;cfGo=go;$('#cf').showModal()}
 $('#delBtn').onclick=()=>{delId=draft?.id;if(delId)confirmDel('למחוק את התקלה?','התקלה, התמונות, הסרטונים וההקלטה שלה יימחקו לצמיתות.',delDefect)};
 $('#cfNo').onclick=()=>$('#cf').close();
 $('#cfYes').onclick=()=>{$('#cf').close();const go=cfGo;cfGo=null;go?.()};
@@ -960,23 +980,40 @@ $('#arSave').onclick=async()=>{
 };
 
 /* fix / list actions */
+const NOFIX={pend:false,pendBy:'',fixedOn:'',fixedBy:'',fixNote:''},NOAPPR={apprOn:'',apprBy:'',apprNote:''};
+let apId=null;
 $('#list').onclick=async e=>{
   const v=e.target.closest('[data-view]');if(v){if(v.dataset.view){vwAt={id:v.closest('.card').dataset.id,p:v.dataset.p};openView(v.dataset.view,'v' in v.dataset)}return}
   const b=e.target.closest('[data-act]');if(!b)return;
   if(b.dataset.act==='info'){const c=b.closest('.card'),id=c.dataset.id,on=!infoOpen.has(id);if(on)infoOpen.add(id);else infoOpen.delete(id);c.querySelector('.inf').hidden=!on;b.setAttribute('aria-expanded',on);return}
-  if(!canEdit())return;
   const d=defects.find(x=>x.id===b.closest('.card').dataset.id);if(!d)return;
+  if(!canEdit()&&!(b.dataset.act==='fix'&&canSee(d.apt)))return; // whoever sees a place may mark as fixed there; the rest needs edit access
   if(b.dataset.act==='edit')openEditor(d);
   else if(b.dataset.act==='photo'||b.dataset.act==='video')openAdd(d.id,b.dataset.act==='video');
   else if(b.dataset.act==='rmaudio'){if(d.audio)confirmDel('למחוק את ההקלטה?','המחיקה היא לצמיתות.',()=>delMedia(d.id,{audio:null},d.audio.p))}
   else if(b.dataset.act==='fix'){fixId=d.id;$('#fxDate').value=today();$('#fxBy').value='';$('#fxNote').value='';$('#fxErr').textContent='';$('#fx').showModal()}
-  else if(b.dataset.act==='unfix'){b.disabled=true;try{await api.updateDoc('defects/'+d.id,{done:false,fixedOn:'',fixedBy:'',fixNote:'',updatedAt:Date.now(),updatedBy:me.email.toLowerCase()});toast('הוחזר לרשימת הפתוחות')}catch(err){b.disabled=false;toast('לא נשמר. '+errText(err))}}
+  else if(b.dataset.act==='approve'){
+    apId=d.id;$('#apInfo').textContent=(d.text?d.text+'\n':'')+fixLines(d)[0].replace(' · ממתין לאישור','')+(d.pendBy?'\nסומן על ידי '+d.pendBy.split('@')[0]:'');
+    $('#apDate').value=today();$('#apBy').value=me.displayName||me.email.split('@')[0];$('#apNote').value='';$('#apErr').textContent='';$('#ap').showModal()}
+  else if(b.dataset.act==='unfix')confirmDel('להחזיר לפתוחות?','פרטי התיקון והאישור יימחקו, והתקלה תחזור להיות פתוחה.',async()=>{
+    try{await api.updateDoc('defects/'+d.id,{done:false,...NOFIX,...NOAPPR,updatedAt:Date.now(),updatedBy:me.email.toLowerCase()});toast('הוחזר לרשימת הפתוחות')}catch(err){toast('לא נשמר. '+errText(err))}},'החזר')
 };
+async function decide(ok){
+  const on=$('#apDate').value||today(),by=$('#apBy').value.trim().slice(0,80),note=$('#apNote').value.trim().slice(0,300);
+  if(!by){$('#apErr').textContent='כתוב שם.';return}
+  const d=defects.find(x=>x.id===apId);if(!d?.pend){$('#apErr').textContent='התקלה הזו כבר לא ממתינה לאישור.';return}
+  $('#apYes').disabled=$('#apNo').disabled=true;
+  try{await api.updateDoc('defects/'+apId,{...(ok?{done:true,pend:false,apprOn:on,apprBy:by,apprNote:note,rejOn:'',rejBy:'',rejNote:''}:{done:false,...NOFIX,...NOAPPR,rejOn:on,rejBy:by,rejNote:note}),updatedAt:Date.now(),updatedBy:me.email.toLowerCase()});
+    $('#ap').close();toast(ok?'התיקון אושר':'התיקון נדחה, התקלה פתוחה שוב')}
+  catch(e){$('#apErr').textContent='לא נשמר. '+errText(e)}
+  finally{$('#apYes').disabled=$('#apNo').disabled=false}
+}
+$('#apYes').onclick=()=>decide(true);$('#apNo').onclick=()=>decide(false);$('#apCancel').onclick=()=>$('#ap').close();
 $('#fxCancel').onclick=()=>$('#fx').close();
 $('#fxSave').onclick=async()=>{
   $('#fxSave').disabled=true;
-  try{await api.updateDoc('defects/'+fixId,{done:true,fixedOn:$('#fxDate').value||today(),fixedBy:$('#fxBy').value.trim().slice(0,80),fixNote:$('#fxNote').value.trim().slice(0,300),updatedAt:Date.now(),updatedBy:me.email.toLowerCase()});$('#fx').close();toast('סומן כתוקן')}
-  catch(e){$('#fxErr').textContent='לא נשמר. '+errText(e)}
+  try{await api.updateDoc('defects/'+fixId,{pend:true,pendBy:me.email.toLowerCase(),fixedOn:$('#fxDate').value||today(),fixedBy:$('#fxBy').value.trim().slice(0,80),fixNote:$('#fxNote').value.trim().slice(0,300),updatedAt:Date.now(),updatedBy:me.email.toLowerCase()});$('#fx').close();toast('סומן כתוקן, ממתין לאישור')}
+  catch(e){$('#fxErr').textContent=!canEdit()&&/permission/.test(e?.code||'')?'לא נשמר. מנהל האפליקציה צריך לפרסם את חוקי הגישה החדשים ב-Firebase.':'לא נשמר. '+errText(e)}
   finally{$('#fxSave').disabled=false}
 };
 $('#vwClose').onclick=()=>$('#vw').close();
@@ -1086,7 +1123,7 @@ $('#add').onclick=()=>openEditor(null);
 $('#copyBtn').onclick=()=>{
   const open=defects.filter(d=>d.apt===cur&&!d.done&&inArea(d)).sort((a,b)=>a.createdAt-b.createdAt);
   const lines=open.map((d,i)=>{const v=d.photos.filter(isVid).length,p=d.photos.length-v;
-    return `${i+1}. ${d.loc?'['+d.loc+'] ':''}${d.text||(d.audio?'(הודעה קולית)':p?'(תמונה)':'(סרטון)')}${d.resp?' · באחריות: '+d.resp:''}${p?` · ${p} תמונות`:''}${v?` · ${v} סרטונים`:''}`});
+    return `${i+1}. ${d.loc?'['+d.loc+'] ':''}${d.text||(d.audio?'(הודעה קולית)':p?'(תמונה)':'(סרטון)')}${d.resp?' · באחריות: '+d.resp:''}${p?` · ${p} תמונות`:''}${v?` · ${v} סרטונים`:''}${d.pend?' · ממתין לאישור תיקון':''}`});
   const txt=`${aptName(cur)}${locF==='*'?'':' · '+(locF||'ללא אזור')}${resF==='*'?'':' · '+(resF?'באחריות '+resF:'ללא אחראי')} · תקלות פתוחות (${open.length})\n${lines.join('\n')||'אין תקלות פתוחות'}`;
   navigator.clipboard?.writeText(txt).then(()=>toast('הרשימה הועתקה'),()=>toast('ההעתקה לא הצליחה'))??toast('ההעתקה לא זמינה כאן');
 };
@@ -1097,7 +1134,7 @@ function report(){
   const list=filter==='open'?open:filter==='done'?done:[...open,...done];
   const cards=list.map((d,i)=>{const vids=d.photos.filter(isVid).length,ph=d.photos.filter(p=>!isVid(p)&&safeUrl(p.u));
     const inApp=[vids&&(vids>1?vids+' סרטונים':'סרטון'),d.audio&&'הקלטה'].filter(Boolean).join(' ו');
-    const info=[fmtTs(d.createdAt),d.done&&`תוקן ב-${fmtDay(d.fixedOn)}${d.fixedBy?' על ידי '+d.fixedBy:''}`,d.done&&d.fixNote,inApp&&`יש ${inApp} באפליקציה`].filter(Boolean).join(' · ');
+    const info=[fmtTs(d.createdAt),...fixLines(d),inApp&&`יש ${inApp} באפליקציה`].filter(Boolean).join(' · ');
     return `<div class="rc"><div class="rt"><span class="rn">${i+1}</span><b>${esc(d.loc||'ללא אזור')}</b><i>· ${esc(d.resp||'ללא אחראי')}</i><span class="bx">${d.done?'✓':''}</span></div>${d.text?`<p class="rx">${esc(d.text)}</p>`:''}<p class="rd">${esc(info)}</p>${ph.length?`<div class="ims">${ph.map(p=>`<img src="${esc(safeUrl(p.u))}" alt="">`).join('')}</div>`:''}</div>`}).join('');
   const head=[{open:'פתוחות',done:'תוקנו',all:'פתוחות ותוקנו'}[filter],locF==='*'?'כל האזורים':locF||'ללא אזור',resF==='*'?'כל האחראים':resF||'ללא אחראי',list.length===1?'ליקוי אחד':list.length+' ליקויים',fmtTs(Date.now())].join(' · ');
   return{n:list.length,html:`<div class="rh"><h1>${esc(aptName(cur))} – דוח ליקויים</h1><p>${esc(head)}</p></div><div class="cols">${cards}</div>`};
