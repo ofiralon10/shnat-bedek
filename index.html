@@ -101,6 +101,7 @@ textarea{min-height:96px;resize:vertical}
 .txw{position:relative}
 #dic{position:absolute;inset-inline-end:6px;bottom:6px;background:var(--card);border:1px solid var(--line)}
 #dic.live{background:var(--acc);color:#fff;border-color:var(--acc)}
+#dicGot{color:var(--ok);font-size:14px;margin:0}#dicGot:empty{display:none}
 #dicPart{color:var(--mut);font-size:14px;min-height:0;margin:0}
 .media{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .mb{min-height:64px;border-radius:12px;background:var(--soft);color:var(--pri);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;line-height:1.25;font-weight:500;text-align:center;cursor:pointer;padding:6px 2px}
@@ -280,7 +281,7 @@ body.rep #rep{display:block;color:#1b2226;font-size:10pt;line-height:1.35;print-
       <span class="txw"><textarea id="tx" placeholder="למשל: סדק בקיר ליד החלון"></textarea>
       <button type="button" class="ic" id="dic" hidden aria-label="הכתבה בקול" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></span>
     </label>
-    <p id="dicPart"></p>
+    <p id="dicPart"></p><p id="dicGot" role="status"></p>
     <div class="f2"><label class="f" for="loc">אזור (לא חובה)</label>
       <div class="row"><select id="loc"></select><button type="button" class="ic" id="arBtn" aria-label="עריכת רשימת האזורים" title="עריכת רשימת האזורים"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button></div></div>
     <label class="f" id="locNewBox" hidden>שם האזור החדש<input type="text" id="locNew" maxlength="80" autocomplete="off" placeholder="למשל: חדר ארונות"></label>
@@ -444,7 +445,7 @@ body.rep #rep{display:block;color:#1b2226;font-size:10pt;line-height:1.35;print-
 <div id="rep" lang="he" dir="rtl"></div>
 <script>
 /* ===== הגדרות: למלא לפני העלאה ===== */
-const VERSION='1.016';
+const VERSION='1.017';
 // המנהל הראשי מוגדר רק בקבצי ה-rules ב-Firebase, כדי שהמייל לא יופיע בקובץ הציבורי.
 // מ-Firebase Console > Project settings > Your apps > Web app > SDK setup and configuration
 const FIREBASE_CONFIG={
@@ -725,7 +726,8 @@ function openEditor(d){
   if(!canEdit())return;
   draft={id:d?.id||null,apt:d?.apt||cur,photos:(d?.photos||[]).map(p=>({...p})),audio:d?.audio?{...d.audio}:null,added:[],had:new Set((d?.photos||[]).map(p=>p.p)),hadAu:d?.audio?.p||''};
   $('#edTitle').textContent=draft.id?'עריכת תקלה':'תקלה חדשה · '+aptName(draft.apt);
-  $('#tx').value=d?.text||'';fillLocs(d?d.loc:locF==='*'?'':locF,draft.apt);fillResps(d?d.resp:resF==='*'?'':resF,draft.apt);$('#edErr').textContent='';$('#recMsg').textContent='';$('#dicPart').textContent='';
+  $('#tx').value=d?.text||'';fillLocs(d?d.loc:locF==='*'?'':locF,draft.apt);fillResps(d?d.resp:resF==='*'?'':resF,draft.apt);$('#edErr').textContent='';$('#recMsg').textContent='';$('#dicPart').textContent='';$('#dicGot').textContent='';
+  sayFill={loc:!d?.loc,resp:!d?.resp}; // a value already saved is never replaced by dictation
   $('#delBtn').hidden=!draft.id;renderDraft();
   if(!$('#ed').open)$('#ed').showModal();
 }
@@ -896,6 +898,41 @@ for(const s of['#cam','#camV','#gal','#galP','#galV'])$(s).onchange=e=>{const f=
 $('#dph').onclick=e=>{const b=e.target.closest('[data-rmph]');if(b&&draft){draft.photos.splice(+b.dataset.rmph,1);renderDraft()}};
 $('#dau').onclick=e=>{if(e.target.id==='rmAu'&&draft){draft.audio=null;renderDraft()}};
 
+/* Dictation fills the area and who is responsible, by matching the words to this place's own lists. No AI involved. */
+let sayFill={loc:false,resp:false}; // false once chosen by hand
+['loc','resp'].forEach(f=>$('#'+f).addEventListener('change',()=>{sayFill[f]=false}));
+const ALSO={'חדר רחצה':['מקלחת','אמבטיה','חדר אמבטיה'],'שירותים':['בית שימוש'],'חדר שינה':['חדר הורים'],'ממ"ד':['מרחב מוגן'],'חניה':['חנייה'],'דלת כניסה':['דלת הכניסה'],
+  'חשמלאי':['חשמל'],'אינסטלטור':['אינסטלציה','שרברב'],'מזגנים':['מיזוג','מיזוג אוויר'],'חימום תת-רצפתי':['חימום רצפתי','תת רצפתי'],'קבלני-גמר':['קבלן גמר','גמר']};
+const FIN={'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ'};
+const sayWords=t=>String(t).toLowerCase().replace(/[\u0591-\u05bd\u05bf-\u05c7"'׳״”“’]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim().split(' ').filter(Boolean).map(w=>w.replace(/[ךםןףץ]/g,c=>FIN[c]));
+const stem=w=>w.length>4?w.replace(/(ימ|ות)$/,''):w;
+const near=(a,b)=>{ // at most one letter different, for names the browser misspells
+  if(Math.min(a.length,b.length)<5||Math.abs(a.length-b.length)>1)return false;let i=0,j=0,n=0;
+  while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue}if(++n>1)return false;if(a.length>b.length)i++;else if(a.length<b.length)j++;else{i++;j++}}
+  return n+(a.length-i)+(b.length-j)<=1};
+// 3 = the same word, 2 = singular or plural of it, 1 = nearly the same; up to three joined letters (ב, ה, ל, מ, ו, ש, כ) may come before it
+function sayWord(said,want){let best=0,at='';
+  for(let n=0;n<=3&&n<said.length-1;n++){if(n&&!/^[ובהלמשכ]+$/.test(said.slice(0,n)))break;
+    const w=said.slice(n),v=w===want?3:stem(w)===stem(want)?2:near(w,want)?1:0;if(v>best){best=v;at=said.slice(0,n)}}
+  return[best,at]}
+function sayFind(words,list,min,place){let top=null;
+  for(const name of list)for(const [k,alt] of [name,...(ALSO[name]||[])].entries()){
+    const want=sayWords(alt);if(!want.length)continue;
+    for(let i=0;i+want.length<=words.length;i++){
+      const m=want.map((x,j)=>sayWord(words[i+j],x)),low=Math.min(...m.map(x=>x[0]),k?2:3);if(low<min)continue;
+      const score=want.length*2+low+(place&&/ב/.test(m[0][1])?4:0); // "בסלון" says where; "חלון" may just be the thing
+      if(!top||score>top.score)top={name,score}}}
+  return top?.name||''}
+function sayFields(){
+  if(!draft)return;
+  const words=sayWords($('#tx').value),got=[],set=(f,v)=>{if(!sayFill[f]||!v)return;$('#'+f).value=v;$(f==='loc'?'#locNewBox':'#respNewBox').hidden=true;got.push(f==='loc'?'אזור: '+v:'באחריות: '+v)};
+  const c=words.findLastIndex(w=>/^ו?(ב|ל|ה)?(אחריות|אחראי|אחראית|אחראימ|טיפול)$/.test(w)),after=c<0?[]:words.slice(c+1,c+6),people=respOf(draft.apt);
+  const who=sayFind(after,people,1)||sayFind(words,people,3);
+  const before=c<0?words:words.filter((w,i)=>i<=c||i>c+5||!who);
+  set('loc',sayFind(before,areasOf(draft.apt),2,true)||sayFind(words,areasOf(draft.apt),2,true));set('resp',who);
+  $('#dicGot').textContent=(got.length?'מולא לפי מה שאמרת · '+got.join(' · '):'')+(after.length&&!who&&sayFill.resp?(got.length?' · ':'')+'האחראי שאמרת לא נמצא ברשימה':'');
+}
+
 /* dictation (Chrome speech recognition) */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,listening=false;
 function stopDict(){try{rec?.stop()}catch(e){}}
@@ -903,8 +940,8 @@ if(SR){$('#dic').hidden=false;
   $('#dic').onclick=()=>{
     if(listening){stopDict();return}
     rec=new SR();rec.lang='he-IL';rec.interimResults=true;rec.continuous=true;
-    rec.onresult=e=>{let part='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal){const tx=$('#tx');tx.value=(tx.value.trim()?tx.value.trim()+' ':'')+r[0].transcript.trim()}else part+=r[0].transcript}$('#dicPart').textContent=part};
-    rec.onstart=()=>{listening=true;$('#dic').classList.add('live');$('#dic').setAttribute('aria-pressed','true')};
+    rec.onresult=e=>{let part='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal){const tx=$('#tx');tx.value=(tx.value.trim()?tx.value.trim()+' ':'')+r[0].transcript.trim();sayFields()}else part+=r[0].transcript}$('#dicPart').textContent=part};
+    rec.onstart=()=>{listening=true;$('#dicPart').textContent='אפשר לומר גם איפה ומי אחראי. למשל: ברז מטפטף במטבח, באחריות אינסטלטור';$('#dic').classList.add('live');$('#dic').setAttribute('aria-pressed','true')};
     rec.onend=()=>{listening=false;$('#dic').classList.remove('live');$('#dic').setAttribute('aria-pressed','false');$('#dicPart').textContent=''};
     rec.onerror=e=>{if(e.error==='not-allowed'){$('#recMsg').textContent='אין גישה למיקרופון להכתבה.'}};
     try{rec.start()}catch(e){}
