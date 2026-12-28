@@ -447,7 +447,7 @@ body.rep #rep{display:block;color:#1b2226;font-size:10pt;line-height:1.35;print-
 <div id="rep" lang="he" dir="rtl"></div>
 <script>
 /* ===== הגדרות: למלא לפני העלאה ===== */
-const VERSION='1.019';
+const VERSION='1.020';
 // המנהל הראשי מוגדר רק בקבצי ה-rules ב-Firebase, כדי שהמייל לא יופיע בקובץ הציבורי.
 // מ-Firebase Console > Project settings > Your apps > Web app > SDK setup and configuration
 const FIREBASE_CONFIG={
@@ -550,12 +550,15 @@ function googleBtn(){
   const draw=()=>{if(gState!=='wait')return;try{
     const g=window.google.accounts.id;
     g.initialize({client_id:GOOGLE_CLIENT,ux_mode:'popup',callback:async r=>{$('#lgMsg').textContent='';try{await api.googleToken(r.credential)}catch(e){gFail(e)}}});
-    g.renderButton($('#gHost'),{type:'standard',theme:'outline',size:'large',text:'signin_with',locale:'he',width:Math.min(400,Math.max(200,Math.floor($('#gHost').clientWidth))),click_listener:gHelp});
+    g.renderButton($('#gHost'),{type:'standard',theme:'outline',size:'large',text:'signin_with',locale:'he',width:Math.min(400,Math.max(200,Math.floor($('#gHost').clientWidth)))});
     gState='ready'}catch(e){spare()}};
   if(window.google?.accounts?.id)return draw();
   const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client?hl=he';s.async=true;s.onload=draw;s.onerror=spare;document.head.append(s);
   setTimeout(spare,8000);
 }
+// Google's button is a frame, so a tap on it shows up here only as this page losing focus to that frame.
+// (Google's own click_listener option copies the function's code into the button's address, so it isn't used.)
+addEventListener('blur',()=>setTimeout(()=>{if($('#gHost').contains(document.activeElement))gHelp()}));
 $('#gBtn').onclick=async()=>{
   gHelp();
   try{await api.google()}
