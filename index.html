@@ -214,6 +214,7 @@ body.rep #rep{display:block;color:#1b2226;font-size:10pt;line-height:1.35;print-
     <div id="gHost"></div>
     <button class="btn big" id="gBtn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.6 12.2c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2.1-1.9 3.3-4.8 3.3-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.8c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.1a6.6 6.6 0 0 1 0-4.2V7.1H2.1a11 11 0 0 0 0 9.8l3.7-2.8z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3 .6 4.2 1.6l3.1-3.1A11 11 0 0 0 2.1 7.1l3.7 2.8C6.7 7.3 9.1 5.4 12 5.4z"/></svg>כניסה עם Google</button>
     <div class="or"><span>או</span></div>
+    <p class="small" id="gAlt">הכניסה עם Google נתקעת או מציגה דף שגיאה? אפשר לסגור אותו, לכתוב כאן את כתובת המייל ולהיכנס עם הקישור שיישלח אליה.</p>
     <label class="f">כתובת מייל<input type="email" id="lgEmail" autocomplete="email" inputmode="email" placeholder="name@example.com"></label>
     <button class="btn pri big" id="lgSend">שלח לי קישור כניסה</button>
     <p class="small" id="lgMsg" role="status"></p>
@@ -447,7 +448,7 @@ body.rep #rep{display:block;color:#1b2226;font-size:10pt;line-height:1.35;print-
 <div id="rep" lang="he" dir="rtl"></div>
 <script>
 /* ===== הגדרות: למלא לפני העלאה ===== */
-const VERSION='1.020';
+const VERSION='1.021';
 // המנהל הראשי מוגדר רק בקבצי ה-rules ב-Firebase, כדי שהמייל לא יופיע בקובץ הציבורי.
 // מ-Firebase Console > Project settings > Your apps > Web app > SDK setup and configuration
 const FIREBASE_CONFIG={
@@ -539,8 +540,7 @@ $('#ver').textContent='גרסה '+VERSION;
 // Google's own button signs in straight from this page. The older way (#gBtn) goes through Firebase's page on another
 // address, which on some iPhones loses its data and stops on "missing initial state". It stays as a spare for when
 // Google's script doesn't load, and for the app installed on an iPhone, where Google's window can't report back.
-// Neither way tells the app about a window that got stuck, so the way out is written before the window opens.
-const gHelp=()=>$('#lgMsg').textContent='אם הכניסה עם Google נתקעת או שנפתח דף שגיאה, אפשר לסגור אותו, לכתוב למעלה את כתובת המייל ולהיכנס עם הקישור שיישלח אליה.';
+// Neither way tells the app about a window that got stuck, so the way out (#gAlt) is always on the screen.
 const gFail=e=>$('#lgMsg').textContent='הכניסה עם Google לא הצליחה. '+errText(e);
 let gState='';
 function googleBtn(){
@@ -556,11 +556,8 @@ function googleBtn(){
   const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client?hl=he';s.async=true;s.onload=draw;s.onerror=spare;document.head.append(s);
   setTimeout(spare,8000);
 }
-// Google's button is a frame, so a tap on it shows up here only as this page losing focus to that frame.
-// (Google's own click_listener option copies the function's code into the button's address, so it isn't used.)
-addEventListener('blur',()=>setTimeout(()=>{if($('#gHost').contains(document.activeElement))gHelp()}));
 $('#gBtn').onclick=async()=>{
-  gHelp();
+  $('#lgMsg').textContent='';
   try{await api.google()}
   catch(e){if(!/popup-closed|cancelled-popup/.test(e?.code||''))gFail(e)}
 };
