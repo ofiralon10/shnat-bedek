@@ -16,11 +16,11 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,"Segoe UI",Arial,sans-serif;overflow-x:clip;padding-bottom:96px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,"Segoe UI",Arial,sans-serif;overflow-x:clip;padding-bottom:24px}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 button:focus-visible,.mb:focus-within{outline:2px solid var(--pri);outline-offset:2px}
-header button:focus-visible,#aptBar button:focus-visible,#cv button:focus-visible,#vw button:focus-visible{outline-color:#fff}
+header button:focus-visible,#aptBar button:focus-visible,#cv button:focus-visible,#vo button:focus-visible,#vw button:focus-visible{outline-color:#fff}
 input:focus,textarea:focus,select:focus{outline:0;border-color:var(--pri)!important;box-shadow:inset 0 0 0 1px var(--pri)}
 [tabindex="-1"]:focus{outline:0}
 header{background:var(--band);color:#fff;padding:10px 12px 6px}
@@ -75,8 +75,10 @@ audio{width:100%;margin:4px 0;height:38px}
 .btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
 .pri{background:var(--pri)!important;color:var(--bg)!important;border-color:var(--pri)!important;font-weight:500}
 .empty{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:28px 16px;text-align:center;color:var(--mut)}
-#add{position:fixed;inset-inline:16px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;min-height:56px;border-radius:16px;background:var(--acc);color:#fff;font-size:19px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 6px 20px rgba(0,0,0,.25);z-index:5}
-#add svg{width:24px;height:24px}
+.head h2{overflow-wrap:anywhere}.head{flex-wrap:nowrap}.head .ic{flex:none}
+.adds{display:flex;gap:6px;flex:none;margin-inline-start:auto}
+.adds button{width:min(130px,calc((100vw - 32px)/4));min-height:48px;padding:0 4px;border-radius:14px;background:var(--acc);color:#fff;font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:5px}
+.adds svg{width:22px;height:22px;flex:none}
 dialog{border:0;padding:0;background:var(--card);color:var(--ink);width:min(640px,100%);max-width:100%;max-height:92dvh;border-radius:18px;overflow:auto}
 dialog::backdrop{background:rgba(5,15,20,.55)}
 @media(max-width:700px){dialog.sheet{margin:auto auto 0;border-radius:18px 18px 0 0}}
@@ -149,13 +151,23 @@ textarea{min-height:96px;resize:vertical}
 #cvVid{width:100%;height:100%;object-fit:contain;display:block}
 .cvbar{position:fixed;inset-inline:0;bottom:0;padding:16px 20px calc(20px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr auto 1fr;align-items:center;background:linear-gradient(transparent,rgba(0,0,0,.6))}
 #cvDone{justify-self:start;min-height:48px;padding:0 18px;border-radius:24px;background:rgba(255,255,255,.2);color:#fff;font-weight:500}
+#cvMode{grid-column:1/-1;justify-self:center;display:flex;gap:4px;margin-bottom:14px;padding:4px;border-radius:26px;background:rgba(0,0,0,.5)}
+#cvMode button{min-height:44px;padding:0 20px;border-radius:22px;color:#fff;font-weight:500}#cvMode button[aria-pressed=true]{background:#fff;color:#111}
+#cv.live #cvMode{visibility:hidden}
+#vo{background:#0b1a20;color:#fff;width:100%;height:100%;max-width:100%;max-height:100dvh;border-radius:0}
+.vo{min-height:100%;max-width:560px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
+.vo h3{margin:0;font-size:24px}.vo p{margin:0}#voHint{color:#b9cbd2}
+#voWave{width:100%;height:150px;flex:none}
+#voTx{flex:1;font-size:20px;overflow-wrap:anywhere}#voMsg{color:#ffc9a8}#voMsg:empty{display:none}
+#voStop{min-height:64px;padding:0 34px;border-radius:32px;background:var(--acc);color:#fff;font-size:20px;font-weight:700;display:inline-flex;align-items:center;gap:10px}#voStop:disabled{opacity:.6}
+#voStop svg{width:22px;height:22px}#voNo{min-height:44px;padding:0 20px;color:#cfe6ec}
 #cvShot{width:76px;height:76px;border-radius:50%;background:#fff;border:6px solid rgba(255,255,255,.45);background-clip:padding-box}
 #cvShot:active{transform:scale(.92)}
 #cv.vid #cvShot{background-color:#e5342a}
 #cv.live #cvShot{border-radius:20px}
 #cvCount{justify-self:end;color:#fff;font-size:15px}
 #cv.flash #cvVid{opacity:.4}
-#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;z-index:20;max-width:90vw}
+#toast{position:fixed;bottom:calc(24px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;z-index:20;max-width:90vw}
 .err{color:#d33a2c;font-size:14px;margin:0}
 select{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .center{min-height:100dvh;display:grid;place-items:center;padding:24px 16px}
@@ -259,6 +271,7 @@ body.rep #rep{display:block;color:#1b2226;font-size:10pt;line-height:1.35;print-
   <div class="head">
     <h2 id="aptTitle">בניין</h2>
     <button class="ic edonly" id="rnBtn" aria-label="שינוי שם"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button>
+    <div class="adds edonly"><button id="addSay" aria-label="תקלה חדשה בהקלטה" title="תקלה חדשה בהקלטה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>תקלה</button><button id="add" aria-label="תקלה חדשה בהקלדה" title="תקלה חדשה בהקלדה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 13h.01M18 13h.01M9 15.5h6"/></svg>תקלה</button></div>
   </div>
   <p id="counts">טוען…</p>
   <div class="tabs" role="tablist">
@@ -274,7 +287,6 @@ body.rep #rep{display:block;color:#1b2226;font-size:10pt;line-height:1.35;print-
   <p class="ver" id="ver"></p>
 </main>
 
-<button id="add" class="edonly"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>הוסף תקלה</button>
 </div>
 
 <dialog id="ed" class="sheet" aria-labelledby="edTitle">
@@ -308,6 +320,7 @@ body.rep #rep{display:block;color:#1b2226;font-size:10pt;line-height:1.35;print-
     <div class="foot">
       <button type="button" class="btn del" id="delBtn" hidden>מחק</button>
       <button type="button" class="btn" id="edCancel">ביטול</button>
+      <button type="button" class="btn" id="more" hidden></button>
       <button type="button" class="btn pri" id="save">שמור תקלה</button>
     </div>
   </form>
@@ -428,7 +441,17 @@ body.rep #rep{display:block;color:#1b2226;font-size:10pt;line-height:1.35;print-
 </dialog>
 
 <dialog id="cv" aria-label="מצלמה"><video id="cvVid" playsinline muted autoplay></video>
-  <div class="cvbar"><button type="button" id="cvDone">סיום</button><button type="button" id="cvShot" aria-label="צילום"></button><span id="cvCount"></span></div></dialog>
+  <div class="cvbar"><div id="cvMode" role="group" aria-label="סוג הצילום" hidden><button type="button" data-m="" aria-pressed="true">תמונה</button><button type="button" data-m="1" aria-pressed="false">וידאו</button></div><button type="button" id="cvDone">סיום</button><button type="button" id="cvShot" aria-label="צילום"></button><span id="cvCount"></span></div></dialog>
+
+<dialog id="vo" aria-labelledby="voTitle"><div class="vo">
+  <h3 id="voTitle" tabindex="-1" autofocus></h3>
+  <p id="voHint">ספר מה התקלה, איפה היא ומי אחראי.<br>למשל: ברז מטפטף במטבח, באחריות אינסטלטור</p>
+  <canvas id="voWave" aria-hidden="true"></canvas>
+  <p id="voTx" aria-live="polite"></p>
+  <p id="voMsg" role="alert"></p>
+  <button type="button" id="voStop"></button>
+  <button type="button" id="voNo">ביטול</button>
+</div></dialog>
 
 <dialog id="vw" aria-label="תמונה">
   <div id="vwStage"><div id="vwPane"><img id="vwImg" alt="תמונת התקלה" draggable="false"><video id="vwVid" playsinline hidden></video><div id="vwInk"></div></div>
@@ -448,7 +471,7 @@ body.rep #rep{display:block;color:#1b2226;font-size:10pt;line-height:1.35;print-
 <div id="rep" lang="he" dir="rtl"></div>
 <script>
 /* ===== הגדרות: למלא לפני העלאה ===== */
-const VERSION='1.021';
+const VERSION='1.022';
 // המנהל הראשי מוגדר רק בקבצי ה-rules ב-Firebase, כדי שהמייל לא יופיע בקובץ הציבורי.
 // מ-Firebase Console > Project settings > Your apps > Web app > SDK setup and configuration
 const FIREBASE_CONFIG={
@@ -714,7 +737,7 @@ function renderList(){
   const list=filter==='open'?open.sort(byNew):filter==='done'?done.sort((a,b)=>b.fixedOn.localeCompare(a.fixedOn)||byNew(a,b)):[...open.sort(byNew),...done.sort(byNew)];
   const el=$('#list');
   if(!loaded){el.innerHTML='';return}
-  el.innerHTML=list.length?list.map(card).join(''):`<p class="empty">${resF!=='*'?(filter==='done'?'אין תקלות שתוקנו בסינון הזה.':'אין תקלות פתוחות בסינון הזה.'):locF!=='*'?(filter==='done'?'אין תקלות שתוקנו באזור הזה.':'אין תקלות פתוחות באזור הזה.'):filter==='done'?`עוד לא סומנו תקלות כתוקנות ${inHere()}.`:mine.length&&filter==='open'?`כל התקלות ${inHere()} תוקנו.`:canEdit()?`אין עדיין תקלות ${inHere()}. לחץ על "הוסף תקלה" כדי להתחיל.`:`אין עדיין תקלות ${inHere()}.`}</p>`;
+  el.innerHTML=list.length?list.map(card).join(''):`<p class="empty">${resF!=='*'?(filter==='done'?'אין תקלות שתוקנו בסינון הזה.':'אין תקלות פתוחות בסינון הזה.'):locF!=='*'?(filter==='done'?'אין תקלות שתוקנו באזור הזה.':'אין תקלות פתוחות באזור הזה.'):filter==='done'?`עוד לא סומנו תקלות כתוקנות ${inHere()}.`:mine.length&&filter==='open'?`כל התקלות ${inHere()} תוקנו.`:canEdit()?`אין עדיין תקלות ${inHere()}. לחץ על אחד מכפתורי "תקלה" למעלה כדי להתחיל.`:`אין עדיין תקלות ${inHere()}.`}</p>`;
 }
 function renderLists(){
   $('#fixers').innerHTML=[...new Set(defects.map(d=>d.fixedBy).filter(Boolean))].map(l=>`<option value="${esc(l)}">`).join('');
@@ -746,10 +769,11 @@ function renderDraft(){
   $('#dph').innerHTML=draft.photos.map((p,i)=>`<div class="ph${isVid(p)?' v':''}">${thumb(p)}<button type="button" class="rm" data-rmph="${i}" aria-label="${isVid(p)?'הסרת סרטון':'הסרת תמונה'} ${i+1}">×</button></div>`).join('');
   $('#dau').innerHTML=draft.audio?`<div class="aurow"><audio controls preload="metadata" src="${esc(safeUrl(draft.audio.u))}"></audio><button type="button" class="btn" id="rmAu">הסר</button></div>`:'';
   $('#busyMsg').hidden=!busy;$('#save').disabled=!!busy;
+  $('#more').hidden=!draft.said;$('#more').textContent=draft.photos.length||busy?'צלם עוד':'צלם';
 }
-function openEditor(d){
+function openEditor(d,said=false){
   if(!canEdit())return;
-  draft={id:d?.id||null,apt:d?.apt||cur,photos:(d?.photos||[]).map(p=>({...p})),audio:d?.audio?{...d.audio}:null,added:[],had:new Set((d?.photos||[]).map(p=>p.p)),hadAu:d?.audio?.p||''};
+  draft={id:d?.id||null,apt:d?.apt||cur,photos:(d?.photos||[]).map(p=>({...p})),audio:d?.audio?{...d.audio}:null,added:[],had:new Set((d?.photos||[]).map(p=>p.p)),hadAu:d?.audio?.p||'',said};
   $('#edTitle').textContent=draft.id?'עריכת תקלה':'תקלה חדשה · '+aptName(draft.apt);
   $('#tx').value=d?.text||'';fillLocs(d?d.loc:locF==='*'?'':locF,draft.apt);fillResps(d?d.resp:resF==='*'?'':resF,draft.apt);$('#edErr').textContent='';$('#recMsg').textContent='';$('#dicPart').textContent='';$('#dicGot').textContent='';
   sayFill={loc:!d?.loc,resp:!d?.resp}; // a value already saved is never replaced by dictation
@@ -757,7 +781,7 @@ function openEditor(d){
   if(!$('#ed').open)$('#ed').showModal();
 }
 function closeEditor(saved){
-  stopRec(true);stopCam();if(listening)stopDict();
+  stopRec(true);stopCam();if(listening)stopDict();sayDrop();
   if(!saved&&draft)draft.added.forEach(p=>api.remove(p).catch(()=>{}));
   draft=null;if($('#ed').open)$('#ed').close();
 }
@@ -852,23 +876,34 @@ async function saveAudio(b){
 const VSEC=120;
 let camOff=!navigator.mediaDevices?.getUserMedia,vidOff=camOff||!window.MediaRecorder,camStream=null,shots=0,camWait=false,vr=null,vTimer=null;
 const clock=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
-async function openCam(vid){
-  if(camWait||camStream)return;
-  const own=()=>$(vid?'#camV':'#cam').click(); // the phone's own camera app
+let camFlow=false; // the camera of a spoken defect: photo or video by choice, and one shot returns to the form
+function camFail(vid){
+  if(vid&&!camOff){toast('אין גישה לצילום וידאו. אפשר לצלם תמונה.');openCam(false,true);return}
+  stopCam();$('#recMsg').textContent='המצלמה לא נפתחה. אפשר לצלם או לבחור תמונה בכפתורים שלמעלה.';
+}
+async function openCam(vid,flow=false){
+  if(camWait||vr||camStream&&!flow)return;
+  const again=flow&&$('#cv').open,d=draft; // again: switching between photo and video
+  if(again){camStream?.getTracks().forEach(t=>t.stop());camStream=null}
+  const own=()=>flow?camFail(vid):$(vid?'#camV':'#cam').click(); // the phone's own camera app
   if(vid){stopRec(false);if(listening)stopDict()}
   if(vid?vidOff:camOff){own();return}
   camWait=true;
   try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:vid?1280:1920},height:{ideal:vid?720:1080}},audio:!!vid})}
-  catch(e){if(vid)vidOff=true;else camOff=true;own();return}
-  finally{camWait=false}
+  catch(e){camWait=false;if(vid)vidOff=true;else camOff=true;if(!flow||draft===d)own();return}
+  camWait=false;
+  if(flow&&(draft!==d||again&&!$('#cv').open)){stopCam();return} // closed while the camera was starting
+  camFlow=flow;$('#cvMode').hidden=!flow;document.querySelectorAll('#cvMode button').forEach(b=>b.setAttribute('aria-pressed',!!b.dataset.m===!!vid));$('#cvDone').textContent=flow?'דלג':'סיום';
   shots=0;$('#cv').classList.toggle('vid',!!vid);$('#cv').classList.remove('live');$('#cvShot').setAttribute('aria-label',vid?'התחלת הקלטה':'צילום');
-  $('#cvCount').textContent='';$('#cvVid').srcObject=camStream;$('#cv').showModal();$('#cvVid').play().catch(()=>{});
+  $('#cvCount').textContent='';$('#cvVid').srcObject=camStream;if(!$('#cv').open)$('#cv').showModal();$('#cvVid').play().catch(()=>{});
 }
 $('#camBtn').onclick=()=>{tgt=null;openCam(false)};
 $('#vidBtn').onclick=()=>{tgt=null;openCam(true)};
 function stopCam(){camStream?.getTracks().forEach(t=>t.stop());camStream=null;$('#cvVid').srcObject=null;if($('#cv').open)$('#cv').close()}
 function camDone(){if(vr){if(vr.state!=='inactive')vr.stop()}else stopCam()} // a running video is kept, not lost
 $('#cvDone').onclick=camDone;
+$('#cvMode').onclick=e=>{const b=e.target.closest('button');if(b&&b.getAttribute('aria-pressed')!=='true')openCam(!!b.dataset.m,true)};
+$('#more').onclick=()=>{tgt=null;openCam(false,true)};
 $('#cv').addEventListener('cancel',e=>{e.preventDefault();camDone()});
 function startVid(){
   const id=tgt,chunks=[],type=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/webm;codecs=vp8,opus','video/webm','video/mp4'].find(t=>MediaRecorder.isTypeSupported?.(t))||'';
@@ -879,16 +914,17 @@ function startVid(){
     vr.start(1000)}
   catch(e){vr=null;vidOff=true;stopCam();toast('הצילום כאן לא נתמך. נסה שוב כדי לצלם במצלמת הטלפון.');return}
   const t0=Date.now(),tick=()=>{const s=Math.floor((Date.now()-t0)/1000);$('#cvCount').textContent=clock(s)+' / '+clock(VSEC);if(s>=VSEC)camDone()};
-  tick();vTimer=setInterval(tick,500);$('#cv').classList.add('live');$('#cvShot').setAttribute('aria-label','עצירת הקלטה');
+  $('#cvDone').textContent='סיום';tick();vTimer=setInterval(tick,500);$('#cv').classList.add('live');$('#cvShot').setAttribute('aria-label','עצירת הקלטה');
 }
 $('#cvShot').onclick=()=>{
   if($('#cv').classList.contains('vid')){if(vr)camDone();else startVid();return}
-  const v=$('#cvVid');if(!v.videoWidth)return;
+  const v=$('#cvVid');if(!v.videoWidth||!camStream||camFlow&&shots)return;
   const id=tgt,s=Math.min(1,1600/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');
   c.width=Math.round(v.videoWidth*s);c.height=Math.round(v.videoHeight*s);c.getContext('2d').drawImage(v,0,0,c.width,c.height);
   $('#cv').classList.add('flash');setTimeout(()=>$('#cv').classList.remove('flash'),150);
   shots++;$('#cvCount').textContent=shots===1?'צולמה תמונה':`צולמו ${shots}`;
-  c.toBlob(b=>{if(b)attach(id,b,false)},'image/jpeg',.82);
+  const flow=camFlow,st=camStream;
+  c.toBlob(b=>{if(b)attach(id,b,false);if(flow&&camStream===st)stopCam()},'image/jpeg',.82); // attached first, so the form can't be saved without it
 };
 /* add a photo or a video straight from a card */
 let mdVid=false;
@@ -972,6 +1008,55 @@ if(SR){$('#dic').hidden=false;
     try{rec.start()}catch(e){}
   };
 }
+
+/* A spoken defect: talk, take a photo or a video, save. The browser turns the speech into text as it is said;
+   the app never holds the sound. Phones let only one listener use the microphone, so the wave follows what the
+   speech recognition reports (sound, words) and not a second recording. */
+let say=null; // {rec,live,over,bad,done,now,loud,amp,quick}
+const VOSTOP='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3" fill="currentColor"/></svg>עצור';
+const SAYBAD={'not-allowed':'אין גישה למיקרופון. אפשר לאשר אותו בהגדרות הדפדפן.','audio-capture':'לא נמצא מיקרופון.','network':'זיהוי הדיבור צריך חיבור לאינטרנט.'};
+// Android repeats a sentence as it grows ("ברז", "ברז מטפטף"), so a longer version replaces the shorter one
+const sayJoin=l=>l.reduce((a,p)=>{p=p.trim();const z=a.at(-1);if(p&&z&&(p===z||p.startsWith(z+' ')))a[a.length-1]=p;else if(p)a.push(p);return a},[]).join(' ');
+const sayText=S=>(S.done+' '+S.now).trim();
+function sayBad(S,why){S.bad=why;S.loud=false;$('#voTitle').textContent='ההקלטה נעצרה';$('#voMsg').textContent=(SAYBAD[why]||'זיהוי הדיבור לא עובד בדפדפן הזה.')+' אפשר להמשיך לצילום ולכתוב את התיאור אחר כך.';$('#voStop').textContent='המשך לצילום'}
+function sayRun(S){
+  const r=S.rec=new SR(),t0=Date.now();r.lang='he-IL';r.interimResults=true;r.continuous=true;
+  r.onspeechstart=r.onsoundstart=()=>{S.loud=true};r.onspeechend=r.onsoundend=()=>{S.loud=false};
+  r.onresult=e=>{if(say!==S)return;const fin=[];let part='';for(let i=0;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)fin.push(x[0].transcript);else part+=x[0].transcript}
+    S.now=sayJoin([...fin,part]);S.amp=1;S.quick=0;$('#voTx').textContent=sayText(S)};
+  r.onerror=e=>{if(!/no-speech|aborted/.test(e.error))S.bad=e.error};
+  r.onend=()=>{S.live=false;S.loud=false;S.done=sayText(S);S.now='';if(S.over){S.end?.();return}if(say!==S)return;
+    if(Date.now()-t0<1000)S.quick++;
+    if(S.bad||S.quick>3)sayBad(S,S.bad||'x');else setTimeout(()=>{if(say===S&&!S.over)sayRun(S)},200)}; // it stops by itself after a pause: go on until "stop"
+  S.live=true;try{r.start()}catch(e){S.live=false;sayBad(S,'x')}
+}
+function sayWave(S){
+  const c=$('#voWave'),g=c.getContext('2d'),k=Math.min(2,devicePixelRatio||1),W=c.clientWidth,H=c.clientHeight,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;c.width=W*k;c.height=H*k;g.scale(k,k);let a=0;
+  const draw=t=>{if(!$('#vo').open)return;
+    S.amp=Math.max(0,S.amp-.012);const to=S.over||S.bad?0:Math.max(.14,S.loud?.55:0,S.amp);a+=(to-a)*.1;g.clearRect(0,0,W,H);
+    for(const[col,f,sp,h]of[['rgba(108,192,211,.45)',1.6,.0021,.7],['rgba(255,255,255,.35)',3.1,-.0032,.45],['#ff6b1a',2.2,.0042,1]]){
+      g.beginPath();for(let x=0;x<=W;x+=3){const u=x/W,y=H/2+Math.sin(u*Math.PI*2*f+(calm?0:t*sp))*Math.sin(u*Math.PI)*a*h*(H/2-6);x?g.lineTo(x,y):g.moveTo(x,y)}
+      g.strokeStyle=col;g.lineWidth=3;g.stroke()}
+    requestAnimationFrame(draw)};
+  requestAnimationFrame(draw);
+}
+$('#addSay').onclick=()=>{
+  if(!canEdit())return;
+  openEditor(null,true);const S=say={done:'',now:'',amp:0,quick:0};
+  $('#voTitle').textContent='מקליט…';$('#voTx').textContent='';$('#voMsg').textContent='';$('#voStop').innerHTML=VOSTOP;$('#voStop').disabled=false;
+  $('#vo').showModal();sayWave(S);if(SR)sayRun(S);else sayBad(S,'x');
+};
+$('#voStop').onclick=async()=>{
+  const S=say;if(!S||S.over)return;S.over=true;$('#voStop').disabled=true;
+  if(S.live){$('#voTitle').textContent='רגע…';await new Promise(r=>{S.end=r;setTimeout(r,2000);try{S.rec.stop()}catch(e){r()}})} // the last words arrive after stopping
+  if(say!==S)return;
+  if(S.live)try{S.rec.abort()}catch(e){}
+  const t=sayText(S);$('#tx').value=t;if(t)sayFields();else $('#recMsg').textContent='לא נקלט דיבור. אפשר לכתוב כאן את התיאור.';
+  tgt=null;await openCam(false,true);if(say===S){say=null;$('#vo').close()}
+};
+function sayDrop(){const S=say;say=null;if(S){S.over=true;if(S.live)try{S.rec.abort()}catch(e){}}if($('#vo').open)$('#vo').close()}
+$('#voNo').onclick=()=>closeEditor(false);
+$('#vo').addEventListener('cancel',e=>{e.preventDefault();closeEditor(false)});
 
 $('#edCancel').onclick=()=>closeEditor(false);
 $('#ed').addEventListener('cancel',e=>{e.preventDefault();closeEditor(false)});
