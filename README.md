@@ -35,7 +35,7 @@
 ## הקמה
 1. **פרויקט Firebase**: פרויקט קיים (למשל זה של Soundcheck) או חדש. ב-Storage, פרויקט חדש צריך תוכנית Blaze (תשלום לפי שימוש, עם מכסה חינמית).
 2. **Authentication > Sign-in method**: להפעיל Google, ו-Email/Password עם האפשרות Email link (passwordless sign-in).
-3. **Authentication > Settings > Authorized domains**: להוסיף את `<username>.github.io`.
+3. **Authentication > Settings > Authorized domains**: להוסיף את `<username>.github.io`. בנוסף, ב-Google Cloud Console > Credentials, ב-Web client שנוצר אוטומטית: להוסיף את `https://<username>.github.io` ל-Authorized JavaScript origins, ולהעתיק את ה-Client ID ל-`GOOGLE_CLIENT`.
 4. **Firestore** ו-**Storage**: ליצור אם עוד לא קיימים, ולהדביק את קבצי ה-rules. ב-Storage המסוף יבקש אישור לקרוא מ-Firestore: לאשר.
 5. **Project settings > Your apps**: להוסיף Web app ולהעתיק את ה-config ל-`FIREBASE_CONFIG`.
 6. **GitHub**: ריפו (למשל `shnat-bedek`), להעלות את כל הקבצים חוץ מקבצי ה-rules, ולהפעיל Pages מה-branch הראשי.
