@@ -168,6 +168,8 @@ textarea{min-height:96px;resize:vertical}
 #cvCount{justify-self:end;color:#fff;font-size:15px}
 #cv.flash #cvVid{opacity:.4}
 #toast{position:fixed;bottom:calc(24px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;z-index:20;max-width:90vw}
+#shPics{display:flex;gap:6px;overflow-x:auto}#shPics>*{width:72px;height:72px;flex:none;object-fit:cover;border-radius:10px;background:var(--soft)}
+#shApts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#shApts .btn{min-height:52px;font-size:17px;font-weight:500;overflow-wrap:anywhere}
 .err{color:#d33a2c;font-size:14px;margin:0}
 select{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .center{min-height:100dvh;display:grid;place-items:center;padding:24px 16px}
@@ -440,6 +442,15 @@ body.rep #rep{display:block;color:#1b2226;font-size:10pt;line-height:1.35;print-
   </div>
 </dialog>
 
+<dialog id="sh" class="sheet" aria-labelledby="shTitle">
+  <div class="dlg">
+    <h3 id="shTitle" tabindex="-1" autofocus>איפה לפתוח את התקלה?</h3>
+    <div id="shPics"></div>
+    <div id="shApts" role="group" aria-labelledby="shTitle"></div>
+    <button type="button" class="btn" id="shNo">ביטול</button>
+  </div>
+</dialog>
+
 <dialog id="cv" aria-label="מצלמה"><video id="cvVid" playsinline muted autoplay></video>
   <div class="cvbar"><div id="cvMode" role="group" aria-label="סוג הצילום" hidden><button type="button" data-m="" aria-pressed="true">תמונה</button><button type="button" data-m="1" aria-pressed="false">וידאו</button></div><button type="button" id="cvDone">סיום</button><button type="button" id="cvShot" aria-label="צילום"></button><span id="cvCount"></span></div></dialog>
 
@@ -471,7 +482,7 @@ body.rep #rep{display:block;color:#1b2226;font-size:10pt;line-height:1.35;print-
 <div id="rep" lang="he" dir="rtl"></div>
 <script>
 /* ===== הגדרות: למלא לפני העלאה ===== */
-const VERSION='1.022';
+const VERSION='1.023';
 // המנהל הראשי מוגדר רק בקבצי ה-rules ב-Firebase, כדי שהמייל לא יופיע בקובץ הציבורי.
 // מ-Firebase Console > Project settings > Your apps > Web app > SDK setup and configuration
 const FIREBASE_CONFIG={
@@ -639,7 +650,7 @@ async function onUser(user){
   if(!role){show('noaccess');$('#naEmail').textContent=user.email;return}
   if(!canSee(cur))cur=PLACES.find(canSee);
   $('#uName').textContent=(user.displayName||user.email).split(/[ @]/)[0];
-  show('app');renderAll();startData();
+  show('app');renderAll();startData();takeShared();
 }
 
 /* ---------- data ---------- */
@@ -761,7 +772,7 @@ function fillLocs(v,apt){ // built when the editor opens, so a live update never
 }
 $('#loc').onchange=()=>{const n=$('#loc').value===NEW;$('#locNewBox').hidden=!n;if(n)$('#locNew').focus()};
 $('#locNew').onkeydown=e=>{if(e.key==='Enter')e.preventDefault()};
-function renderAll(){document.body.classList.toggle('ro',!canEdit());renderApts();renderList();renderLists();if($('#vw').open)vwSync()}
+function renderAll(){document.body.classList.toggle('ro',!canEdit());renderApts();renderList();renderLists();if($('#vw').open)vwSync();shDraw()}
 
 /* ---------- editor ---------- */
 function renderDraft(){
@@ -854,12 +865,14 @@ async function toCard(id,b,vid){
 let tgt=null;
 const attach=(id,b,vid)=>id?toCard(id,b,vid):toDraft(b,vid);
 async function addFiles(files){
-  const id=tgt;
-  for(const f of files){
+  const id=tgt,d=draft;if(!id&&!d)return;
+  if(!id)busyOn('מעלה…'); // held until the last file, so the form can't be saved between two of them
+  try{for(const f of files){
+    if(!id&&draft!==d)return; // the form was cancelled meanwhile
     const vid=/^video\//.test(f.type);let b=f;
     if(!vid){try{b=await shrink(f)}catch(e){if(id)setUp(id,{n:ups.get(id)?.n||0,text:mediaErr(false,e),bad:true});else $('#edErr').textContent=mediaErr(false,e);continue}}
-    await attach(id,b,vid);
-  }
+    if(id||draft===d)await attach(id,b,vid);
+  }}finally{if(!id)busyOff()}
 }
 addEventListener('beforeunload',e=>{if(busy||[...ups.values()].some(u=>u.n))e.preventDefault()});
 async function saveAudio(b){
@@ -871,6 +884,30 @@ async function saveAudio(b){
   catch(e){$('#edErr').textContent='ההקלטה לא נשמרה. '+errText(e);return false}
   finally{busyOff()}
 }
+
+/* "Share" from the phone's gallery (Android, installed app): sw.js keeps the files, this asks for the apartment.
+   They are looked for at every start, so they survive a sign-in on the way; after an hour they are dropped. */
+let shFiles=[],shUrls=[];
+async function takeShared(){
+  const asked=new URLSearchParams(location.search).get('share');if(asked!==null)history.replaceState(null,'',appUrl());
+  const got=[];
+  try{if(await caches.has('shnat-bedek-share')){
+    const c=await caches.open('shnat-bedek-share');
+    for(const k of await c.keys()){const r=await c.match(k);if(!r||Date.now()-r.headers.get('x-time')>36e5)continue;
+      got.push(new File([await r.blob()],decodeURIComponent(r.headers.get('x-name')||''),{type:r.headers.get('content-type')}))}
+    await caches.delete('shnat-bedek-share')}}catch(e){console.warn('share',e)}
+  if(!got.length){if(asked!==null)toast('הקובץ ששותף לא התקבל. נסה לשתף שוב.');return}
+  if(!PLACES.some(canEdit)){toast('אין לך הרשאה להוסיף תקלות.');return}
+  shFiles=got;shUrls=got.map(f=>URL.createObjectURL(f));
+  $('#shPics').innerHTML=got.map((f,i)=>/^video/.test(f.type)?`<video src="${shUrls[i]}#t=0.1" preload="metadata" muted playsinline></video>`:`<img src="${shUrls[i]}" alt="">`).join('');
+  $('#sh').showModal();shDraw();
+}
+function shDraw(){if(!$('#sh').open)return; // names and area lists come with the data
+  $('#shApts').innerHTML=loaded?PLACES.filter(n=>canEdit(n)).map(n=>`<button type="button" class="btn" data-sh="${n}">${esc(aptName(n)===defName(n)?defName(n):n===1?aptName(n):n+' · '+aptName(n))}</button>`).join(''):'<p class="small">טוען…</p>'}
+function shClose(){shUrls.forEach(u=>URL.revokeObjectURL(u));shUrls=[];const f=shFiles;shFiles=[];$('#shPics').innerHTML='';if($('#sh').open)$('#sh').close();return f}
+$('#shNo').onclick=shClose;$('#sh').addEventListener('cancel',e=>{e.preventDefault();shClose()});
+$('#shApts').onclick=e=>{const b=e.target.closest('[data-sh]');if(!b)return;
+  const f=shClose();document.querySelector(`#apts [data-apt="${b.dataset.sh}"]`)?.click();openEditor(null);tgt=null;addFiles(f)};
 
 /* camera */
 const VSEC=120;
