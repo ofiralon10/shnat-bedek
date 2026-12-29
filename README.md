@@ -4,7 +4,7 @@
 
 ## מה יש בפנים
 - `index.html`: האפליקציה. בראש הקובץ: `FIREBASE_CONFIG` ו-`VERSION` (מתחיל ב-1.000).
-- `manifest.webmanifest`, `sw.js` וקבצי `icon-*.png`: התקנה באנדרואיד. בכל שינוי של `VERSION` לעדכן גם את `CACHE` ב-`sw.js`.
+- `manifest.webmanifest`, `sw.js` וקבצי `icon-*.png`: התקנה באנדרואיד. בכל שינוי של `VERSION` לעדכן גם את `CACHE` ב-`sw.js`. בשינוי של ה-manifest להעלות גם את `?v=` בקישור אליו ב-`index.html`.
 - `firestore.rules`: חוקי הגישה לנתונים.
 - `storage.rules`: חוקי הגישה לתמונות ולהקלטות.
 

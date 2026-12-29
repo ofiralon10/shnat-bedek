@@ -1,11 +1,11 @@
 // שנת בדק service worker. Bump CACHE with every VERSION change.
-const CACHE = 'shnat-bedek-1.023';
+const CACHE = 'shnat-bedek-1.024';
 const SHARE = 'shnat-bedek-share'; // files shared from the gallery, until the page picks them up
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png'];
 const LIBS = ['https://www.gstatic.com/firebasejs/', 'https://cdn.jsdelivr.net/npm/mediabunny@', 'https://fonts.googleapis.com/', 'https://fonts.gstatic.com/'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, {cache: 'reload'})))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== SHARE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
@@ -24,7 +24,12 @@ self.addEventListener('fetch', e => {
     }).catch(() => caches.match('./index.html')));
     return;
   }
-  // Icons and manifest: cache first.
+  // The manifest: always the current one, because the installed app is built from it. The saved copy only when offline.
+  if (url.origin === location.origin && url.pathname.endsWith('.webmanifest')) {
+    e.respondWith(fetch(req.url, {cache: 'no-cache'}).catch(() => caches.match('./manifest.webmanifest')));
+    return;
+  }
+  // Icons: cache first.
   if (url.origin === location.origin) {
     e.respondWith(caches.match(req).then(hit => hit || fetch(req)));
     return;
