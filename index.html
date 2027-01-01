@@ -497,7 +497,7 @@ body.rep #rep{display:block;color:#1b2226;font-size:10pt;line-height:1.35;print-
 <div id="rep" lang="he" dir="rtl"></div>
 <script>
 /* ===== הגדרות: למלא לפני העלאה ===== */
-const VERSION='1.025';
+const VERSION='1.026';
 // המנהל הראשי מוגדר רק בקבצי ה-rules ב-Firebase, כדי שהמייל לא יופיע בקובץ הציבורי.
 // מ-Firebase Console > Project settings > Your apps > Web app > SDK setup and configuration
 const FIREBASE_CONFIG={
@@ -647,14 +647,34 @@ $('#naRetry').onclick=()=>location.reload();
 // The main owner's email lives only in the security rules. The main owner has no
 // members/ doc, but the rules let them read; anyone else without a doc is refused.
 let mainOwner=false;
-async function resolveRole(user){
+const refused=e=>/permission|unauthorized/.test(e?.code||'');
+async function resolveRole(user,strict){ // strict: throw when the answer is unknown (no connection) instead of 'no access'
   const email=(user.email||'').toLowerCase();mainOwner=false;
-  try{const m=await api.getDoc('members/'+email);if(m&&ROLES[m.role]){acc={edit:places(m.edit),view:places(m.view)};return m.role==='custom'&&!acc.edit.length&&!acc.view.length?null:m.role}}catch(e){return null}
-  try{await api.getDoc('apts/1');mainOwner=true;return'owner'}catch(e){return null}
+  try{const m=await api.getDoc('members/'+email);if(m&&ROLES[m.role]){acc={edit:places(m.edit),view:places(m.view)};return m.role==='custom'&&!acc.edit.length&&!acc.view.length?null:m.role}}catch(e){if(strict&&!refused(e))throw e;return null}
+  try{await api.getDoc('apts/1');mainOwner=true;return'owner'}catch(e){if(strict&&!refused(e))throw e;return null}
+}
+// A refused read stops for good, and a role changed while the app is open stays unknown to it. So when the server
+// refuses, ask again what this person may do and start reading afresh, a few times with growing waits.
+const WAITS=[500,3000,10000,30000];
+let reN=0,reT=0,reAt=0;
+function recheck(){
+  if(reT||!me||!role)return;
+  if(Date.now()-reAt>120000)reN=0;
+  if(reN>=WAITS.length){status('הנתונים לא נטענו. אין לך הרשאה לפעולה הזו. אפשר לרענן את הדף, ואם זה חוזר לפנות למנהל האפליקציה.');return}
+  const u=me,own=mainOwner;reAt=Date.now();status('בודק שוב את ההרשאות שלך…');
+  reT=setTimeout(async()=>{
+    let r;try{r=await resolveRole(u,true)}catch(e){r=undefined}
+    if(me!==u)return;
+    reT=0;
+    if(r===undefined){mainOwner=own;recheck();return}
+    if(!r){stopAll();role=null;document.querySelectorAll('dialog[open]').forEach(d=>d.close());show('noaccess');$('#naEmail').textContent=u.email;return}
+    stopAll();role=r;if(!canSee(cur))cur=PLACES.find(canSee);
+    renderAll();startData();
+  },WAITS[reN++]);
 }
 function stopAll(){unsub.forEach(u=>{try{u()}catch(e){}});unsub=[]}
 async function onUser(user){
-  stopAll();me=user;role=null;loaded=false;synced=false;
+  stopAll();clearTimeout(reT);reT=reN=0;me=user;role=null;loaded=false;synced=false;
   if(!user){
     if(api.isLink(location.href)){let e='';try{e=localStorage.getItem('sb_email')||''}catch(x){}
       if(e){finishLink(e);return}show('finish');return}
@@ -673,7 +693,7 @@ const media=l=>Array.isArray(l)?l.filter(p=>p&&p.u).map(p=>({p:String(p.p||''),u
 // photos: from whoever reported. fixPhotos: from whoever repaired. Both hold photos and videos.
 const allMedia=d=>[...d.photos,...d.fixPhotos],inField=(d,p)=>d.fixPhotos.some(x=>x.p===p)?'fixPhotos':'photos';
 function startData(){
-  const t=setTimeout(()=>status('הנתונים עוד לא נטענו. בודק חיבור…'),10000);
+  const t=setTimeout(()=>status('הנתונים עוד לא נטענו. בודק חיבור…'),10000);unsub.push(()=>clearTimeout(t));
   const mine=role==='custom'?PLACES.filter(canSee):null; // the rules refuse whole-collection reads for 'custom', so listen place by place
   const gotApt=(id,v)=>{delete apts[id];delete areas[id];delete resps[id];if(Array.isArray(v?.resps))resps[id]=v.resps.map(String).filter(Boolean);if(v?.name)apts[id]=String(v.name);if(Array.isArray(v?.areas))areas[id]=v.areas.map(String).filter(Boolean)};
   apts={};areas={};resps={};
@@ -687,7 +707,7 @@ function startData(){
       createdAt:+v.createdAt||0,createdBy:String(v.createdBy||''),importedFrom:String(v.importedFrom||''),done:!!v.done,fixedOn:String(v.fixedOn||''),fixedBy:String(v.fixedBy||''),fixNote:String(v.fixNote||''),
       pend:!!v.pend&&!v.done,pendBy:String(v.pendBy||''),apprOn:String(v.apprOn||''),apprBy:String(v.apprBy||''),apprNote:String(v.apprNote||''),rejOn:String(v.rejOn||''),rejBy:String(v.rejBy||''),rejNote:String(v.rejNote||'')}));
     loaded=true;synced=true;renderAll();
-  },noDefects=e=>{clearTimeout(t);loaded=true;synced=false;status('הנתונים לא נטענו. '+errText(e));renderAll()};
+  },noDefects=e=>{clearTimeout(t);loaded=true;synced=false;status('הנתונים לא נטענו. '+errText(e));renderAll();if(refused(e))recheck()};
   if(mine){const got={};mine.forEach(n=>unsub.push(api.listenWhere('defects','apt',n,docs=>{got[n]=docs;if(mine.every(k=>got[k]))gotDefects(mine.flatMap(k=>got[k]))},noDefects)))}
   else unsub.push(api.listen('defects',gotDefects,noDefects));
   if(role==='owner')unsub.push(api.listen('members',docs=>{members=docs.map(d=>({email:d.id,role:String(d.data?.role||''),edit:places(d.data?.edit),view:places(d.data?.view),addedBy:String(d.data?.addedBy||'')}));renderMembers()},()=>{}));
@@ -769,6 +789,7 @@ function renderList(){
   const list=filter==='open'?open.sort(byNew):filter==='done'?done.sort((a,b)=>b.fixedOn.localeCompare(a.fixedOn)||byNew(a,b)):[...open.sort(byNew),...done.sort(byNew)];
   const el=$('#list');
   if(!loaded){el.innerHTML='';return}
+  if(!synced&&!list.length){el.innerHTML='';return} // unknown is not "no defects"
   el.innerHTML=list.length?list.map(card).join(''):`<p class="empty">${resF!=='*'?(filter==='done'?'אין תקלות שתוקנו בסינון הזה.':'אין תקלות פתוחות בסינון הזה.'):locF!=='*'?(filter==='done'?'אין תקלות שתוקנו באזור הזה.':'אין תקלות פתוחות באזור הזה.'):filter==='done'?`עוד לא סומנו תקלות כתוקנות ${inHere()}.`:mine.length&&filter==='open'?`כל התקלות ${inHere()} תוקנו.`:canEdit()?`אין עדיין תקלות ${inHere()}. לחץ על אחד מכפתורי "תקלה" למעלה כדי להתחיל.`:`אין עדיין תקלות ${inHere()}.`}</p>`;
 }
 function renderLists(){
@@ -1155,7 +1176,7 @@ $('#save').onclick=async()=>{
     if(locF!=='*'&&locF!==loc)locF='*'; // never hide what was just saved
     if(resF!=='*'&&resF!==resp)resF='*';
     closeEditor(true);renderAll();toast('התקלה נשמרה');
-  }catch(e){$('#edErr').textContent='השמירה נכשלה. '+errText(e)}
+  }catch(e){$('#edErr').textContent='השמירה נכשלה. '+errText(e);if(refused(e))recheck()}
   finally{$('#save').disabled=false}
 };
 let cfGo=null;
