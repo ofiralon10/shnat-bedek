@@ -1,5 +1,5 @@
 // שנת בדק service worker. Bump CACHE with every VERSION change.
-const CACHE = 'shnat-bedek-1.024';
+const CACHE = 'shnat-bedek-1.025';
 const SHARE = 'shnat-bedek-share'; // files shared from the gallery, until the page picks them up
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png'];
 const LIBS = ['https://www.gstatic.com/firebasejs/', 'https://cdn.jsdelivr.net/npm/mediabunny@', 'https://fonts.googleapis.com/', 'https://fonts.gstatic.com/'];
